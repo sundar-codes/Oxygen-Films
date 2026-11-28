@@ -24,17 +24,14 @@ npm run dev
 npm run build
 ```
 
-## Deploy to GitHub (`oxygen-weddings-demo`) & Vercel
-1. Initialize and push to GitHub:
+## Deploy to GitHub (`Oxygen-Films`) & Vercel
+1. Push to GitHub:
 ```bash
-git init -b main
-git add .
-git commit -m "Initial OXYGEN wedding studio showcase"
-git remote add origin https://github.com/<your-username>/oxygen-weddings-demo.git
+git remote add origin https://github.com/sundar-codes/Oxygen-Films.git
 git push -u origin main
 ```
 2. Deploy to Vercel (Free Hobby Tier):
 ```bash
 npx vercel
 ```
-Or import `<your-username>/oxygen-weddings-demo` in the [Vercel Dashboard](https://vercel.com/new) (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`) to publish a free `*.vercel.app` demo URL.
+Or import `sundar-codes/Oxygen-Films` in the [Vercel Dashboard](https://vercel.com/new) (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`) to publish a free `*.vercel.app` demo URL.

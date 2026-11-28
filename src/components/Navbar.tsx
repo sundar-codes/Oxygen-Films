@@ -6,10 +6,9 @@ import { STUDIO_INFO } from '../data/oxygenData';
 
 const NAV_ITEMS = [
   { label: 'Stories', href: '#stories' },
-  { label: 'Films', href: '#films' },
-  { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Cinema', href: '#cinema' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Enquire', href: '#contact' },
 ];
 
 export const Navbar: React.FC = () => {
@@ -82,17 +81,6 @@ export const Navbar: React.FC = () => {
             >
               <Instagram className="h-4 w-4" strokeWidth={1.5} />
             </a>
-
-            <a
-              href="#contact"
-              className={`border px-5 py-2.5 font-sans text-[11px] font-medium tracking-[0.22em] uppercase transition-all duration-300 ${
-                scrolled
-                  ? 'border-[#07583F] bg-[#07583F] text-[#F7F0DF] hover:bg-[#103B2E]'
-                  : 'border-[#B69A62]/80 bg-[#103B2E]/50 text-[#F7F0DF] backdrop-blur-sm hover:border-[#B69A62] hover:bg-[#B69A62] hover:text-[#103B2E]'
-              }`}
-            >
-              Enquire
-            </a>
           </nav>
 
           <button
@@ -120,7 +108,7 @@ export const Navbar: React.FC = () => {
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="fixed inset-0 z-50 flex flex-col justify-between bg-[#103B2E] p-7 text-[#F7F0DF] lg:hidden"
           >
             <div className="flex items-center justify-between">
@@ -151,18 +139,15 @@ export const Navbar: React.FC = () => {
               ))}
             </nav>
 
-            <div className="border-t border-[#B69A62]/25 pt-5 text-xs text-[#F7F0DF]/75">
-              <p className="font-medium tracking-[0.18em] text-[#B69A62] uppercase">
-                R.S. Puram, Coimbatore
-              </p>
-              <p className="mt-1.5 leading-relaxed">{STUDIO_INFO.fullAddress}</p>
+            <div className="flex items-center justify-between border-t border-[#B69A62]/20 pt-5 text-xs text-[#F7F0DF]/75">
+              <span>{STUDIO_INFO.shortAddress}</span>
               <a
                 href={STUDIO_INFO.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 text-[#F7F0DF] underline decoration-[#B69A62]/60 underline-offset-4"
+                className="inline-flex items-center gap-2 text-[#B69A62]"
               >
-                <Instagram className="h-3.5 w-3.5" />
+                <Instagram className="h-4 w-4" />
                 {STUDIO_INFO.instagramHandle}
               </a>
             </div>

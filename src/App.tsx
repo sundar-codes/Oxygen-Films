@@ -3,11 +3,10 @@ import { MotionConfig } from 'framer-motion';
 import { IntroCurtain } from './components/IntroCurtain';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { FeaturedStories } from './components/FeaturedStories';
-import { FilmsSection } from './components/FilmsSection';
-import { AboutSection } from './components/AboutSection';
-import { ServicesSection } from './components/ServicesSection';
-import { ContactSection } from './components/ContactSection';
+import { StoryArchive } from './components/StoryArchive';
+import { CinemaSection } from './components/CinemaSection';
+import { ExperienceSection } from './components/ExperienceSection';
+import { EnquirySection } from './components/EnquirySection';
 import { Footer } from './components/Footer';
 
 export function App() {
@@ -20,11 +19,10 @@ export function App() {
         <Navbar />
         <main>
           <Hero />
-          <FeaturedStories />
-          <FilmsSection />
-          <AboutSection />
-          <ServicesSection onSelectServiceForEnquiry={(title) => setSelectedService(title)} />
-          <ContactSection preselectedService={selectedService} />
+          <StoryArchive />
+          <CinemaSection />
+          <ExperienceSection onSelectServiceForEnquiry={(title) => setSelectedService(title)} />
+          <EnquirySection preselectedService={selectedService} />
         </main>
         <Footer />
       </div>
