@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --color-emerald-deep: #07583F;
+  --color-forest: #103B2E;
+  --color-ivory: #F7F0DF;
+  --color-ivory-elevated: #FAF6EC;
+  --color-gold: #B69A62;
+  --color-charcoal: #252923;
+
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #F7F0DF;
+    color: #252923;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #F7F0DF;
+    color: #252923;
+  }
+
+  ::selection {
+    background-color: #07583F;
+    color: #F7F0DF;
+  }
+}
+
+/* Custom editorial scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #103B2E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B69A62;
+  border-radius: 9999px;
+}
+
+/* Subtle organic cinema grain overlay using pure CSS noise */
+.film-grain {
+  background-image: radial-gradient(rgba(247, 240, 223, 0.08) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+/* Focus ring accessibility */
+:focus-visible {
+  outline: 2px solid #B69A62;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
