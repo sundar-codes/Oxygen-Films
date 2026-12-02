@@ -4,14 +4,22 @@ import { Instagram, Menu, X } from 'lucide-react';
 import { OxygenLogo } from './OxygenLogo';
 import { STUDIO_INFO } from '../data/oxygenData';
 
+interface NavbarProps {
+  inCollectionView?: boolean;
+  onNavigateSection: (sectionId: string) => void;
+}
+
 const NAV_ITEMS = [
-  { label: 'Stories', href: '#stories' },
-  { label: 'Cinema', href: '#cinema' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Enquire', href: '#contact' },
+  { label: 'Collections', id: 'collections' },
+  { label: 'Films', id: 'films' },
+  { label: 'About', id: 'about' },
+  { label: 'Enquire', id: 'enquiry' },
 ];
 
-export const Navbar: React.FC = () => {
+export const Navbar: React.FC<NavbarProps> = ({
+  inCollectionView = false,
+  onNavigateSection,
+}) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -34,38 +42,51 @@ export const Navbar: React.FC = () => {
     };
   }, [mobileOpen]);
 
+  const useLightBar = scrolled || inCollectionView;
+
+  const handleNavClick = (id: string) => {
+    setMobileOpen(false);
+    onNavigateSection(id);
+  };
+
   return (
     <>
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
-          scrolled
-            ? 'border-b border-[#B69A62]/25 bg-[#F7F0DF]/92 py-3.5 shadow-[0_8px_30px_rgba(16,59,46,0.06)] backdrop-blur-md'
-            : 'bg-gradient-to-b from-[#103B2E]/70 via-[#103B2E]/25 to-transparent py-5'
+          useLightBar
+            ? 'border-b border-[#C5A477]/30 bg-[#F4F0E8]/94 py-3 shadow-[0_8px_30px_rgba(11,11,13,0.08)] backdrop-blur-md'
+            : 'bg-gradient-to-b from-[#0B0B0D]/80 via-[#0B0B0D]/30 to-transparent py-4'
         }`}
       >
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 sm:px-10">
-          <a
-            href="#hero"
+          <button
+            type="button"
+            onClick={() => handleNavClick('hero')}
             aria-label="OXYGEN Home"
-            className="transition-opacity hover:opacity-85"
+            className="text-left transition-opacity hover:opacity-85"
           >
-            <OxygenLogo variant="wordmark" tone={scrolled ? 'emerald' : 'ivory'} />
-          </a>
+            <OxygenLogo
+              tone={useLightBar ? 'midnight' : 'ivory'}
+              showTagline
+              className="h-9 w-auto sm:h-11"
+            />
+          </button>
 
-          <nav className="hidden items-center gap-7 lg:flex xl:gap-8" aria-label="Primary Navigation">
+          <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary Navigation">
             {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNavClick(item.id)}
                 className={`group relative font-sans text-xs tracking-[0.2em] uppercase transition-colors ${
-                  scrolled
-                    ? 'text-[#252923]/85 hover:text-[#07583F]'
-                    : 'text-[#F7F0DF]/90 hover:text-[#B69A62]'
+                  useLightBar
+                    ? 'text-[#0B0B0D]/85 hover:text-[#0B0B0D]'
+                    : 'text-[#F4F0E8]/90 hover:text-[#C5A477]'
                 }`}
               >
                 {item.label}
-                <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-[#B69A62] transition-all duration-300 group-hover:w-full" />
-              </a>
+                <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-[#C5A477] transition-all duration-300 group-hover:w-full" />
+              </button>
             ))}
 
             <a
@@ -74,9 +95,9 @@ export const Navbar: React.FC = () => {
               rel="noopener noreferrer"
               aria-label="OXYGEN on Instagram"
               className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
-                scrolled
-                  ? 'border-[#07583F]/25 text-[#07583F] hover:border-[#07583F] hover:bg-[#07583F] hover:text-[#F7F0DF]'
-                  : 'border-[#F7F0DF]/35 text-[#F7F0DF] hover:border-[#B69A62] hover:bg-[#B69A62] hover:text-[#103B2E]'
+                useLightBar
+                  ? 'border-[#0B0B0D]/20 text-[#0B0B0D] hover:border-[#0B0B0D] hover:bg-[#0B0B0D] hover:text-[#F4F0E8]'
+                  : 'border-[#F4F0E8]/30 text-[#F4F0E8] hover:border-[#C5A477] hover:bg-[#C5A477] hover:text-[#0B0B0D]'
               }`}
             >
               <Instagram className="h-4 w-4" strokeWidth={1.5} />
@@ -88,9 +109,9 @@ export const Navbar: React.FC = () => {
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors lg:hidden ${
-              scrolled
-                ? 'border-[#07583F]/25 text-[#07583F]'
-                : 'border-[#F7F0DF]/35 text-[#F7F0DF]'
+              useLightBar
+                ? 'border-[#0B0B0D]/25 text-[#0B0B0D]'
+                : 'border-[#F4F0E8]/35 text-[#F4F0E8]'
             }`}
           >
             <Menu className="h-5 w-5" strokeWidth={1.5} />
@@ -109,15 +130,15 @@ export const Navbar: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-50 flex flex-col justify-between bg-[#103B2E] p-7 text-[#F7F0DF] lg:hidden"
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-[#0B0B0D] p-7 text-[#F4F0E8] lg:hidden"
           >
             <div className="flex items-center justify-between">
-              <OxygenLogo variant="wordmark" tone="ivory" />
+              <OxygenLogo tone="ivory" showTagline className="h-9 w-auto" />
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F7F0DF]/25 text-[#F7F0DF]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F4F0E8]/25 text-[#F4F0E8]"
               >
                 <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
@@ -125,27 +146,27 @@ export const Navbar: React.FC = () => {
 
             <nav className="flex flex-col gap-6" aria-label="Mobile Navigation">
               {NAV_ITEMS.map((item, idx) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-baseline justify-between border-b border-[#B69A62]/20 pb-4 font-serif text-3xl font-normal tracking-wide text-[#F7F0DF] transition-colors hover:text-[#B69A62]"
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className="flex items-baseline justify-between border-b border-[#C5A477]/20 pb-4 text-left font-serif text-3xl font-normal tracking-wide text-[#F4F0E8] transition-colors hover:text-[#C5A477]"
                 >
                   <span>{item.label}</span>
-                  <span className="font-sans text-xs tracking-[0.2em] text-[#B69A62]">
+                  <span className="font-sans text-xs tracking-[0.2em] text-[#C5A477]">
                     0{idx + 1}
                   </span>
-                </a>
+                </button>
               ))}
             </nav>
 
-            <div className="flex items-center justify-between border-t border-[#B69A62]/20 pt-5 text-xs text-[#F7F0DF]/75">
+            <div className="flex items-center justify-between border-t border-[#C5A477]/20 pt-5 text-xs text-[#8C8982]">
               <span>{STUDIO_INFO.shortAddress}</span>
               <a
                 href={STUDIO_INFO.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-[#B69A62]"
+                className="inline-flex items-center gap-2 text-[#C5A477]"
               >
                 <Instagram className="h-4 w-4" />
                 {STUDIO_INFO.instagramHandle}
