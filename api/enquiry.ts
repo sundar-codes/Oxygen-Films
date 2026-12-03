@@ -91,39 +91,33 @@ function buildRowsHtml(rows: Array<[string, string]>): string {
 
 function buildCustomerHtml(data: EnquiryPayload): string {
   const rows = buildRowsHtml([
-    ['Name', data.name],
-    ['Mobile', `${data.countryCode} ${data.phone}`],
+    ['Full Name', data.name],
+    ['Mobile Number', `${data.countryCode} ${data.phone}`],
+    ['Email Address', data.email],
     ['Event Type', data.eventType],
-    ['Event Date', data.eventDate],
-    ['Location / Venue', data.venue],
-    ['City', data.city],
-    ['Services Requested', data.services.join(', ')],
-    ['Coverage Type', data.coverageType],
-    ['Additional Preferences', data.preferences.join(', ')],
-    ['Budget Range', data.budget && data.budget !== 'Prefer to discuss' ? data.budget : ''],
-    ['Notes', data.message],
+    ['Event Location', data.location],
   ]);
 
   return `<!doctype html>
 <html>
   <body style="margin:0;padding:32px 16px;background:#F4F0E8;font-family:Georgia,serif;color:#0B0B0D;">
-    <div style="max-width:620px;margin:0 auto;background:#FFFFFF;border:1px solid #C5A477;">
+    <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #C5A477;">
       <div style="background:#0B0B0D;padding:28px 32px;text-align:center;color:#F4F0E8;">
         <div style="font-size:24px;letter-spacing:0.28em;font-weight:400;">OXYGEN</div>
         <div style="margin-top:6px;font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.26em;color:#C5A477;">WEDDINGS - FILMS - STORIES</div>
       </div>
       <div style="padding:32px;font-family:Arial,sans-serif;">
         <h1 style="margin:0 0 12px;font-family:Georgia,serif;font-size:26px;font-weight:400;color:#0B0B0D;">
-          Thank you for reaching out, ${escapeHtml(data.name)}.
+          Thank you for contacting OXYGEN Films, ${escapeHtml(data.name)}.
         </h1>
         <p style="margin:0 0 18px;font-size:14px;line-height:1.7;color:#333;">
-          We have received your enquiry at <strong>OXYGEN Films</strong>. Please note that this email confirms receipt of your requirements only—it is not yet a confirmed booking. Nithesh and our studio team will review your dates and get in touch with you shortly.
+          We have received your enquiry. Please note that this email confirms receipt of your enquiry only—it is not yet a confirmed booking. Nithesh and our studio team will review your details and get in touch with you shortly.
         </p>
         <table style="width:100%;border-collapse:collapse;margin:24px 0;background:#FAF8F4;border:1px solid #e5dfd2;">
           ${rows}
         </table>
         <p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#8C8982;">
-          OXYGEN Films · SKM Illam, 95/64, Ramangalam Rd, R.S. Puram, Coimbatore, Tamil Nadu 641002
+          OXYGEN Films · R.S. Puram, Coimbatore, Tamil Nadu
         </p>
       </div>
     </div>
@@ -139,24 +133,17 @@ function buildOwnerHtml(data: EnquiryPayload, submittedAtIso: string): string {
   });
   const rows = buildRowsHtml([
     ['Customer Name', data.name],
-    ['Email Address', data.email],
     ['Mobile Number', `${data.countryCode} ${data.phone}`],
+    ['Email Address', data.email],
     ['Event Type', data.eventType],
-    ['Event Date', data.eventDate],
-    ['Venue / Location', data.venue],
-    ['City', data.city],
-    ['Selected Services', data.services.join(', ')],
-    ['Coverage Type', data.coverageType],
-    ['Additional Preferences', data.preferences.join(', ')],
-    ['Budget Range', data.budget || 'Not specified'],
-    ['Message / Notes', data.message || 'None provided'],
+    ['Event Location', data.location],
     ['Submitted At', `${istTime} IST (${submittedAtIso})`],
   ]);
 
   return `<!doctype html>
 <html>
   <body style="margin:0;padding:24px 12px;background:#0B0B0D;font-family:Arial,sans-serif;color:#0B0B0D;">
-    <div style="max-width:640px;margin:0 auto;background:#FAF8F4;border:1px solid #C5A477;">
+    <div style="max-width:600px;margin:0 auto;background:#FAF8F4;border:1px solid #C5A477;">
       <div style="background:#0B0B0D;padding:22px 28px;border-bottom:2px solid #C5A477;color:#F4F0E8;">
         <div style="font-size:11px;letter-spacing:0.22em;color:#C5A477;text-transform:uppercase;">New Wedding & Film Enquiry</div>
         <div style="margin-top:6px;font-family:Georgia,serif;font-size:24px;">${escapeHtml(data.name)} — ${escapeHtml(data.eventType)}</div>
@@ -283,7 +270,7 @@ export default async function handler(req: NodeLikeReq, res: NodeLikeRes): Promi
   if (missing.length > 0) {
     sendJson(res, 503, {
       ok: false,
-      error: `Email delivery is not configured on the server yet (missing: ${missing.join(', ')}). Please enquire via WhatsApp or Instagram DM @oxygen_films_.`,
+      error: `Email delivery is not configured on the server yet (missing: ${missing.join(', ')}). Please enquire via WhatsApp or Instagram.`,
       missingEnv: missing,
     });
     return;
@@ -299,21 +286,12 @@ export default async function handler(req: NodeLikeReq, res: NodeLikeRes): Promi
   const submittedAtIso = new Date().toISOString();
 
   const summaryPlain = [
-    `Name: ${d.name}`,
-    `Email: ${d.email}`,
+    `Full Name: ${d.name}`,
     `Mobile: ${d.countryCode} ${d.phone}`,
+    `Email: ${d.email}`,
     `Event Type: ${d.eventType}`,
-    `Event Date: ${d.eventDate}`,
-    `Venue: ${d.venue}`,
-    `City: ${d.city}`,
-    `Services: ${d.services.join(', ')}`,
-    `Coverage: ${d.coverageType}`,
-    d.preferences.length ? `Preferences: ${d.preferences.join(', ')}` : '',
-    d.budget ? `Budget: ${d.budget}` : '',
-    d.message ? `Message: ${d.message}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n');
+    `Event Location: ${d.location}`,
+  ].join('\n');
 
   try {
     const [customerResult, ownerResult] = await Promise.all([
@@ -333,7 +311,7 @@ export default async function handler(req: NodeLikeReq, res: NodeLikeRes): Promi
         from: fromEmail,
         to: ownerEmail,
         replyTo: d.email,
-        subject: `New Enquiry: ${d.name} · ${d.eventType} (${d.eventDate})`,
+        subject: `New Enquiry: ${d.name} · ${d.eventType} (${d.location})`,
         html: buildOwnerHtml(d, submittedAtIso),
         text: `New OXYGEN Films Enquiry\n\n${summaryPlain}\n\nSubmitted: ${submittedAtIso}`,
       }),
@@ -343,7 +321,7 @@ export default async function handler(req: NodeLikeReq, res: NodeLikeRes): Promi
       sendJson(res, 502, {
         ok: false,
         error:
-          'We could not complete email delivery right now. Please try again or reach out directly via WhatsApp / Instagram.',
+          'We could not complete email delivery right now. Please try again or enquire via WhatsApp.',
         details: {
           customerSent: customerResult.ok,
           ownerSent: ownerResult.ok,

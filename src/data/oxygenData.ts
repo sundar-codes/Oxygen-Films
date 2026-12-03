@@ -34,7 +34,7 @@ export const HERO_FRAMES = heroIndices
       'Coastal Horizon · Unhurried Grace',
       'Veranda Morning · Timeless Warmth',
     ][idx] ?? photo.alt,
-    objectPosition: idx === 1 ? '50% 26%' : '50% 45%',
+    objectPosition: idx === 1 ? '50% 26%' : idx === 0 ? '68% 45%' : '50% 45%',
     mobileObjectPosition: [
       '75% 50%', // 03.jpg: couple sits on right side of brick steps
       '42% 28%', // 05(2).jpg: B&W bridal portrait

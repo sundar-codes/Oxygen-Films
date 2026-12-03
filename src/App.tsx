@@ -1,86 +1,138 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { WEDDING_COLLECTIONS } from './data/driveManifest';
+import { AboutSection } from './components/AboutSection';
+import { CollectionGalleryView } from './components/CollectionGalleryView';
+import { CollectionsSection } from './components/CollectionsSection';
+import { EnquirySection } from './components/EnquirySection';
+import { FilmsSection } from './components/FilmsSection';
+import { Footer } from './components/Footer';
+import { Hero } from './components/Hero';
 import { IntroCurtain } from './components/IntroCurtain';
 import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { CollectionsSection } from './components/CollectionsSection';
-import { CollectionGalleryView } from './components/CollectionGalleryView';
-import { FilmsSection } from './components/FilmsSection';
-import { AboutSection } from './components/AboutSection';
-import { EnquirySection } from './components/EnquirySection';
-import { Footer } from './components/Footer';
-import { WEDDING_COLLECTIONS } from './data/driveManifest';
+import { NotFoundPage } from './components/NotFoundPage';
+import { PrivacyCookieBanner } from './components/PrivacyCookieBanner';
 
-function readCollectionFromHash(): string | null {
-  const hash = window.location.hash;
-  if (!hash.startsWith('#collection/')) return null;
-  const id = hash.slice('#collection/'.length).trim();
-  return WEDDING_COLLECTIONS.some((c) => c.id === id) ? id : null;
+const VALID_SECTION_HASHES = new Set(['hero', 'collections', 'films', 'about', 'enquiry']);
+
+interface RouteState {
+  kind: 'home' | 'collection' | 'not-found';
+  collectionId?: string;
 }
 
+const parseRoute = (): RouteState => {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (path !== '/' && path !== '/index.html') {
+    return { kind: 'not-found' };
+  }
+
+  const rawHash = window.location.hash.replace(/^#/, '');
+  if (!rawHash || VALID_SECTION_HASHES.has(rawHash)) {
+    return { kind: 'home' };
+  }
+
+  if (rawHash.startsWith('collection/')) {
+    const slug = rawHash.slice('collection/'.length);
+    const match = WEDDING_COLLECTIONS.find((c) => c.id === slug);
+    if (match) {
+      return { kind: 'collection', collectionId: match.id };
+    }
+  }
+
+  return { kind: 'not-found' };
+};
+
 export function App() {
-  const [activeCollectionId, setActiveCollectionId] = useState<string | null>(() =>
-    readCollectionFromHash()
-  );
+  const [route, setRoute] = useState<RouteState>(() => parseRoute());
+  const [introReady, setIntroReady] = useState(false);
+  const [cookieModalOpen, setCookieModalOpen] = useState(false);
 
   useEffect(() => {
-    const onHashChange = () => {
-      setActiveCollectionId(readCollectionFromHash());
+    const syncRoute = () => setRoute(parseRoute());
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const openCollection = (collectionId: string) => {
-    window.history.pushState(null, '', `#collection/${collectionId}`);
-    setActiveCollectionId(collectionId);
-  };
+  const activeCollection = useMemo(() => {
+    if (route.kind !== 'collection' || !route.collectionId) return null;
+    return WEDDING_COLLECTIONS.find((c) => c.id === route.collectionId) ?? null;
+  }, [route]);
 
-  const closeCollection = (targetSectionId = 'collections') => {
-    window.history.pushState(null, '', `#${targetSectionId}`);
-    setActiveCollectionId(null);
-    window.requestAnimationFrame(() => {
+  const navigateHome = (targetSection?: string) => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState(null, '', '/');
+    } else {
+      window.location.hash = '';
+    }
+    setRoute({ kind: 'home' });
+
+    if (targetSection) {
       window.setTimeout(() => {
-        document.getElementById(targetSectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 40);
-    });
+        if (targetSection === 'hero') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          document.getElementById(targetSection)?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   };
 
-  const navigateSection = (sectionId: string) => {
-    if (activeCollectionId) {
-      closeCollection(sectionId);
+  const openCollection = (collectionId: string) => {
+    if (window.location.pathname !== '/') {
+      window.history.pushState(null, '', `/#collection/${collectionId}`);
+    } else {
+      window.location.hash = `collection/${collectionId}`;
+    }
+    setRoute({ kind: 'collection', collectionId });
+  };
+
+  const handleNavigateSection = (sectionId: string) => {
+    if (route.kind !== 'home') {
+      navigateHome(sectionId);
       return;
     }
+
     if (sectionId === 'hero') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const activeCollection = activeCollectionId
-    ? WEDDING_COLLECTIONS.find((c) => c.id === activeCollectionId) ?? null
-    : null;
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#0B0B0D] text-[#F4F0E8]">
-        <IntroCurtain />
+      <div className="min-h-screen bg-[#0B0B0D] text-[#F4F0E8] selection:bg-[#C5A477] selection:text-[#0B0B0D]">
+        {route.kind === 'home' && (
+          <IntroCurtain onRevealStart={() => setIntroReady(true)} />
+        )}
+
         <Navbar
-          inCollectionView={Boolean(activeCollection)}
-          onNavigateSection={navigateSection}
+          inCollectionView={route.kind === 'collection' || route.kind === 'not-found'}
+          onNavigateSection={handleNavigateSection}
         />
 
         <main>
-          {activeCollection ? (
+          {route.kind === 'not-found' ? (
+            <NotFoundPage
+              onReturnHome={() => navigateHome()}
+              onBrowseCollections={() => navigateHome('collections')}
+            />
+          ) : activeCollection ? (
             <CollectionGalleryView
               collection={activeCollection}
-              onBack={() => closeCollection('collections')}
+              onBack={() => navigateHome('collections')}
               onSwitchCollection={openCollection}
             />
           ) : (
             <>
-              <Hero />
+              <Hero introReady={introReady} />
               <CollectionsSection onOpenCollection={openCollection} />
               <FilmsSection />
               <AboutSection />
@@ -89,7 +141,15 @@ export function App() {
           )}
         </main>
 
-        <Footer onNavigateSection={navigateSection} />
+        <Footer
+          onNavigateSection={handleNavigateSection}
+          onOpenCookiePreferences={() => setCookieModalOpen(true)}
+        />
+
+        <PrivacyCookieBanner
+          externalModalOpen={cookieModalOpen}
+          onCloseExternalModal={() => setCookieModalOpen(false)}
+        />
       </div>
     </MotionConfig>
   );
