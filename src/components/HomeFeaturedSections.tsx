@@ -83,7 +83,8 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
                   collection={featuredCollection}
                   cardIndex={0}
                   variant="featured"
-                  onOpen={onOpenCollection}
+                  openAllLabel="All Collections"
+                  onOpen={() => onNavigate('/collections')}
                   onOpenPhoto={onOpenPhoto}
                 />
               </div>

@@ -328,7 +328,7 @@ function buildRouteHtml(route) {
   html = html.replace('</head>', `${gscMeta}${ldScript}\n  </head>`);
   html = html.replace(
     '<div id="root"></div>',
-    `<div id="root">${route.bodyHtml.trim()}</div>`
+    `<div id="root"><div style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">${route.bodyHtml.trim()}</div></div>`
   );
 
   return html;

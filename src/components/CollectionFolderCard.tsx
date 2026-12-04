@@ -13,6 +13,7 @@ interface CollectionFolderCardProps {
   onOpen: (collectionId: string) => void;
   onOpenPhoto?: (collectionId: string, photoIndex: number) => void;
   variant?: 'grid' | 'featured';
+  openAllLabel?: string;
 }
 
 export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
@@ -21,6 +22,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
   onOpen,
   onOpenPhoto,
   variant = 'grid',
+  openAllLabel,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -91,7 +93,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
       {/* Physical Folder Spine Tab showing original folder index & total count */}
       <div className="relative z-0 flex items-end justify-between pl-1.5 pr-2 sm:pl-2 sm:pr-3">
         <a
-          href={`/collections/${collection.id}`}
+          href={openAllLabel ? '/collections' : `/collections/${collection.id}`}
           onClick={handleOpenFolder}
           className="inline-flex items-center gap-1.5 rounded-t-xl border border-b-0 border-[#111315]/15 bg-[#181A1D] px-2.5 py-1 shadow-[0_-4px_12px_rgba(17,19,21,0.06)] transition-colors hover:text-[#F1F0EA] sm:rounded-t-2xl sm:px-3.5 sm:py-1.5"
         >
@@ -112,11 +114,15 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
           isFeatured ? 'p-3.5 sm:p-5' : 'p-2 sm:p-3.5'
         }`}
       >
-        {/* CLICK TARGET A: Main photograph & central folder area -> Opens dedicated Collection gallery page */}
+        {/* CLICK TARGET A: Main photograph & central folder area -> Opens dedicated Collection gallery or All Collections on Home */}
         <a
-          href={`/collections/${collection.id}`}
+          href={openAllLabel ? '/collections' : `/collections/${collection.id}`}
           onClick={handleOpenFolder}
-          aria-label={`Open ${collection.folderName} collection gallery (${collection.count} photographs)`}
+          aria-label={
+            openAllLabel
+              ? 'Open all wedding photography collections'
+              : `Open ${collection.folderName} collection gallery (${collection.count} photographs)`
+          }
           className="block w-full text-left focus-visible:outline-none"
         >
           <div
@@ -233,17 +239,17 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
                 isFeatured ? 'inline' : 'hidden sm:inline'
               }`}
             >
-              Open folder
+              {openAllLabel || 'Open folder'}
             </span>
           </div>
         </a>
 
-        {/* CLICK TARGET B: Active Filename + Arrow -> Opens this exact previewed photo in Lightbox (or navigates if subfolder) */}
+        {/* CLICK TARGET B: Active Preview Index + View Photo Arrow -> Opens this exact previewed photo in Lightbox */}
         <a
           href={`/collections/${collection.id}?photo=${photoIdx + 1}`}
           onClick={handleOpenPreviewItem}
-          title={`View ${frontPhoto.fileName} in Lightbox`}
-          aria-label={`Open photo ${frontPhoto.fileName} from ${collection.folderName} in lightbox`}
+          title={`View photograph ${photoIdx + 1} of ${collection.count} in Lightbox`}
+          aria-label={`View currently displayed photograph ${photoIdx + 1} of ${collection.count} from ${collection.folderName} in lightbox`}
           className={`group/file mt-2 flex items-center justify-between gap-1.5 rounded-xl border border-[#D7D5CC]/16 bg-[#111315]/95 transition-all duration-250 hover:border-[#858E7C] hover:bg-[#111315] sm:mt-2.5 ${
             isFeatured ? 'px-4 py-2.5' : 'px-2.5 py-2 sm:px-3.5 sm:py-2.5'
           }`}
@@ -253,13 +259,17 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
               className="h-3 w-3 shrink-0 text-[#858E7C] transition-colors group-hover/file:text-[#F1F0EA] sm:h-3.5 sm:w-3.5"
               strokeWidth={1.7}
             />
-            <span className="truncate font-sans text-[10px] tracking-[0.06em] text-[#D7D5CC] transition-colors group-hover/file:text-[#F1F0EA] sm:text-xs">
-              {frontPhoto.fileName}
+            <span
+              className={`truncate font-sans text-[10px] tracking-[0.1em] text-[#D7D5CC] tabular-nums transition-colors group-hover/file:text-[#F1F0EA] sm:text-xs ${
+                isFeatured ? 'inline' : 'hidden sm:inline'
+              }`}
+            >
+              {String(photoIdx + 1).padStart(2, '0')} / {String(collection.count).padStart(2, '0')}
             </span>
           </span>
 
-          <span className="flex shrink-0 items-center gap-1">
-            <span className="hidden font-sans text-[9px] tracking-[0.14em] text-[#777872] uppercase transition-colors group-hover/file:text-[#858E7C] sm:inline">
+          <span className="flex shrink-0 items-center gap-1.5">
+            <span className="font-sans text-[9px] tracking-[0.12em] text-[#D7D5CC] uppercase transition-colors group-hover/file:text-[#F1F0EA] sm:text-[10px]">
               View photo
             </span>
             <span
