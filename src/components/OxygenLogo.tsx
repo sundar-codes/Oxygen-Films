@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 
 interface OxygenLogoProps {
-  tone?: 'ivory' | 'midnight' | 'champagne';
+  tone?: 'ivory' | 'charcoal' | 'midnight' | 'sage';
   showTagline?: boolean;
   showFilmstrip?: boolean;
   className?: string;
@@ -21,8 +21,8 @@ export const OxygenLogo: React.FC<OxygenLogoProps> = ({
 }) => {
   const maskId = useId();
   const ink =
-    tone === 'ivory' ? '#F4F0E8' : tone === 'champagne' ? '#C5A477' : '#0B0B0D';
-  const taglineOpacity = tone === 'midnight' ? 0.85 : 0.88;
+    tone === 'ivory' ? '#F1F0EA' : tone === 'sage' ? '#858E7C' : '#111315';
+  const taglineOpacity = tone === 'midnight' || tone === 'charcoal' ? 0.85 : 0.88;
 
   // Center (22, 22), outer radius 20, inner hexagon radius 9.8 rotated 14deg
   const cx = 22;

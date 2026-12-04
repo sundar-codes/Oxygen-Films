@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 
 const CONSENT_STORAGE_KEY = 'oxygen_privacy_consent_v1';
 
@@ -72,7 +72,7 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
     try {
       window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(record));
     } catch {
-      // Ignore storage quota errors in private browsing mode
+      // Ignore private browsing storage restriction
     }
     setMediaEmbeds(allowMediaEmbeds);
     setBannerVisible(false);
@@ -81,61 +81,47 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
 
   return (
     <>
-      {/* Non-blocking Cookie & Privacy Banner */}
+      {/* Compact Unobtrusive Bottom Consent Notification */}
       <AnimatePresence>
         {bannerVisible && !modalOpen && (
           <motion.aside
             key="privacy-banner"
             aria-label="Cookie and Privacy Notice"
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-4 bottom-4 left-4 z-40 rounded-3xl border border-[#C5A477]/40 bg-[#131316]/96 p-5 text-[#F4F0E8] shadow-[0_24px_60px_rgba(0,0,0,0.55)] backdrop-blur-md sm:left-auto sm:max-w-[440px] sm:p-6"
+            exit={{ opacity: 0, y: 14 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed right-3 bottom-3 left-3 z-40 rounded-2xl border border-[#D7D5CC]/20 bg-[#181A1D]/96 px-4 py-3.5 text-[#F1F0EA] shadow-[0_18px_48px_rgba(0,0,0,0.48)] backdrop-blur-md sm:right-5 sm:bottom-5 sm:left-auto sm:max-w-[390px]"
           >
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#C5A477]/45 bg-[#0B0B0D] text-[#C5A477]">
-                <ShieldCheck className="h-4 w-4" strokeWidth={1.6} />
-              </span>
-              <div>
-                <h2 className="font-serif text-xl font-normal text-[#F4F0E8]">
-                  Privacy & Cookie Notice
-                </h2>
-                <p className="mt-1.5 font-sans text-xs leading-relaxed font-light text-[#8C8982]">
-                  OXYGEN Films uses essential browser storage for site preferences and optional
-                  embedded media streaming. We do not use advertising trackers.
-                </p>
-              </div>
-            </div>
+            <p className="font-sans text-xs leading-relaxed font-light text-[#D7D5CC]">
+              Essential storage keeps site preferences; optional consent covers embedded video
+              screening. No advertising trackers are used.
+            </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <motion.button
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
                 type="button"
                 onClick={() => persistConsent(true)}
-                whileTap={{ scale: 0.96 }}
-                className="rounded-full border border-[#C5A477] bg-[#C5A477] px-4 py-2 font-sans text-[11px] font-medium tracking-[0.14em] text-[#0B0B0D] uppercase transition-colors hover:bg-[#F4F0E8] hover:border-[#F4F0E8]"
+                className="rounded-full bg-[#F1F0EA] px-3.5 py-1.5 font-sans text-[10px] font-medium tracking-[0.14em] text-[#111315] uppercase transition-colors hover:bg-[#D7D5CC]"
               >
-                Accept All
-              </motion.button>
+                Accept all
+              </button>
 
-              <motion.button
+              <button
                 type="button"
                 onClick={() => persistConsent(false)}
-                whileTap={{ scale: 0.96 }}
-                className="rounded-full border border-[#F4F0E8]/25 bg-transparent px-4 py-2 font-sans text-[11px] tracking-[0.14em] text-[#F4F0E8] uppercase transition-colors hover:border-[#C5A477] hover:text-[#C5A477]"
+                className="rounded-full border border-[#D7D5CC]/30 bg-transparent px-3.5 py-1.5 font-sans text-[10px] tracking-[0.14em] text-[#F1F0EA] uppercase transition-colors hover:border-[#F1F0EA]"
               >
-                Reject Optional
-              </motion.button>
+                Reject optional
+              </button>
 
-              <motion.button
+              <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                whileTap={{ scale: 0.96 }}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 font-sans text-[11px] tracking-[0.14em] text-[#C5A477] uppercase transition-colors hover:text-[#F4F0E8]"
+                className="px-2 py-1 font-sans text-[10px] tracking-[0.14em] text-[#858E7C] uppercase underline underline-offset-4 transition-colors hover:text-[#F1F0EA]"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span>Manage Preferences</span>
-              </motion.button>
+                Manage preferences
+              </button>
             </div>
           </motion.aside>
         )}
@@ -153,63 +139,54 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeModal}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0B0D]/85 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111315]/80 p-4 backdrop-blur-sm"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg rounded-3xl border border-[#C5A477]/40 bg-[#FAF8F4] p-6 text-[#0B0B0D] shadow-[0_32px_90px_rgba(0,0,0,0.45)] sm:p-8"
+              className="w-full max-w-md rounded-2xl border border-[#D7D5CC] bg-[#F1F0EA] p-6 text-[#111315] shadow-[0_28px_80px_rgba(0,0,0,0.45)] sm:p-7"
             >
-              <div className="flex items-start justify-between gap-4 border-b border-[#0B0B0D]/12 pb-4">
+              <div className="flex items-start justify-between gap-4 border-b border-[#D7D5CC] pb-4">
                 <div>
-                  <p className="font-sans text-[10px] tracking-[0.22em] text-[#8C8982] uppercase">
-                    OXYGEN Films · Privacy Center
+                  <p className="font-sans text-[10px] tracking-[0.2em] text-[#777872] uppercase">
+                    Oxygen Films · Privacy
                   </p>
-                  <h3 className="mt-1 font-serif text-2xl font-normal text-[#0B0B0D]">
-                    Privacy & Cookie Preferences
-                  </h3>
+                  <h2 className="mt-1 font-serif text-2xl font-normal text-[#111315]">
+                    Privacy &amp; Cookie Preferences
+                  </h2>
                 </div>
-                <motion.button
+                <button
                   type="button"
                   onClick={closeModal}
-                  whileHover={{ rotate: 90 }}
-                  whileTap={{ scale: 0.92 }}
                   aria-label="Close privacy preferences"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0B0B0D]/20 text-[#0B0B0D] hover:border-[#0B0B0D]"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#111315]/20 text-[#111315] hover:bg-[#111315] hover:text-[#F1F0EA]"
                 >
                   <X className="h-4 w-4" />
-                </motion.button>
+                </button>
               </div>
 
-              <div className="mt-5 space-y-4">
-                {/* Essential Storage */}
-                <div className="rounded-2xl border border-[#0B0B0D]/12 bg-[#F4F0E8] p-4">
+              <div className="mt-5 space-y-3.5">
+                <div className="rounded-xl border border-[#D7D5CC] bg-[#F7F6F2] p-4">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-sans text-xs font-medium tracking-[0.14em] text-[#0B0B0D] uppercase">
+                    <span className="font-sans text-xs font-medium tracking-[0.12em] text-[#111315] uppercase">
                       Essential Storage
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0D] px-3 py-1 font-sans text-[10px] tracking-[0.14em] text-[#C5A477] uppercase">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#111315] px-2.5 py-0.5 font-sans text-[10px] tracking-[0.12em] text-[#F1F0EA] uppercase">
                       <Check className="h-3 w-3" />
-                      Always Active
+                      Active
                     </span>
                   </div>
-                  <p className="mt-2 font-sans text-xs leading-relaxed font-light text-[#0B0B0D]/75">
-                    Remembers your session shutter intro state and saves your privacy preference
-                    locally in your browser.
+                  <p className="mt-1.5 font-sans text-xs leading-relaxed font-light text-[#777872]">
+                    Stores intro session state and your consent preference locally.
                   </p>
                 </div>
 
-                {/* Optional Video Streaming Embeds */}
-                <div className="rounded-2xl border border-[#0B0B0D]/12 bg-[#F4F0E8] p-4">
+                <div className="rounded-xl border border-[#D7D5CC] bg-[#F7F6F2] p-4">
                   <div className="flex items-center justify-between gap-3">
                     <label
                       htmlFor="toggle-media-embeds"
-                      className="cursor-pointer font-sans text-xs font-medium tracking-[0.14em] text-[#0B0B0D] uppercase"
+                      className="cursor-pointer font-sans text-xs font-medium tracking-[0.12em] text-[#111315] uppercase"
                     >
-                      Cinema Player Preferences
+                      Embedded Film Player
                     </label>
                     <button
                       id="toggle-media-embeds"
@@ -217,53 +194,46 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
                       role="switch"
                       aria-checked={mediaEmbeds}
                       onClick={() => setMediaEmbeds((v) => !v)}
-                      className={`relative h-7 w-12 rounded-full border transition-colors ${
+                      className={`relative h-6 w-11 rounded-full border transition-colors ${
                         mediaEmbeds
-                          ? 'border-[#C5A477] bg-[#0B0B0D]'
-                          : 'border-[#0B0B0D]/25 bg-[#FAF8F4]'
+                          ? 'border-[#858E7C] bg-[#111315]'
+                          : 'border-[#777872]/50 bg-[#E6E4DD]'
                       }`}
                     >
                       <span
-                        className={`block h-5 w-5 rounded-full transition-transform ${
+                        className={`block h-4.5 w-4.5 rounded-full transition-transform ${
                           mediaEmbeds
-                            ? 'translate-x-5.5 bg-[#C5A477]'
-                            : 'translate-x-1 bg-[#8C8982]'
+                            ? 'translate-x-5.5 bg-[#858E7C]'
+                            : 'translate-x-0.5 bg-[#777872]'
                         }`}
                       />
                     </button>
                   </div>
-                  <p className="mt-2 font-sans text-xs leading-relaxed font-light text-[#0B0B0D]/75">
-                    Allows embedded streaming players inside the Cinema modal when you choose to
-                    screen a wedding film. No third-party ad networks or tracking pixels are used.
+                  <p className="mt-1.5 font-sans text-xs leading-relaxed font-light text-[#777872]">
+                    Remembers preference for screening films inside the player modal. No tracking
+                    pixels or ad cookies are loaded.
                   </p>
                 </div>
-
-                <div className="rounded-2xl border border-[#0B0B0D]/10 bg-[#FAF8F4] px-4 py-3 font-sans text-[11px] leading-relaxed font-light text-[#8C8982]">
-                  Enquiry details submitted via the contact form (name, mobile number, email, event
-                  type, and location) are used solely to respond to your wedding enquiry.
-                </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#0B0B0D]/12 pt-4">
-                <motion.button
+              <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#D7D5CC] pt-4">
+                <button
                   type="button"
                   onClick={() => persistConsent(false)}
-                  whileTap={{ scale: 0.96 }}
-                  className="rounded-full border border-[#0B0B0D]/25 px-4 py-2.5 font-sans text-[11px] tracking-[0.14em] text-[#0B0B0D] uppercase transition-colors hover:border-[#0B0B0D]"
+                  className="rounded-full border border-[#111315]/25 px-4 py-2 font-sans text-[11px] tracking-[0.14em] text-[#111315] uppercase transition-colors hover:border-[#111315]"
                 >
-                  Reject Optional
-                </motion.button>
+                  Reject optional
+                </button>
 
-                <motion.button
+                <button
                   type="button"
                   onClick={() => persistConsent(mediaEmbeds)}
-                  whileTap={{ scale: 0.96 }}
-                  className="rounded-full border border-[#0B0B0D] bg-[#0B0B0D] px-5 py-2.5 font-sans text-[11px] font-medium tracking-[0.14em] text-[#F4F0E8] uppercase transition-colors hover:border-[#C5A477] hover:bg-[#C5A477] hover:text-[#0B0B0D]"
+                  className="rounded-full bg-[#111315] px-5 py-2 font-sans text-[11px] font-medium tracking-[0.14em] text-[#F1F0EA] uppercase transition-colors hover:bg-[#858E7C]"
                 >
-                  Save Preferences
-                </motion.button>
+                  Save preferences
+                </button>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -83,7 +83,7 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
             className="absolute inset-0"
           />
 
-          {/* Midnight Black shutter surround with rotating 6-blade iris opening */}
+          {/* Deep Charcoal shutter surround with rotating 6-blade iris opening */}
           <motion.div
             initial={{ opacity: 1, scale: 1, rotate: 0 }}
             animate={
@@ -92,12 +92,12 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
                 : { opacity: 1, scale: 1, rotate: 0 }
             }
             transition={{ duration: 0.92, ease: [0.65, 0, 0.25, 1] }}
-            className="relative flex h-[220vmax] w-[220vmax] items-center justify-center bg-[#0B0B0D]"
+            className="relative flex h-[220vmax] w-[220vmax] items-center justify-center bg-[#111315]"
           >
-            {/* Subtle Champagne Gold iris ring */}
+            {/* Understated Stone Grey aperture ring */}
             <svg
               viewBox="0 0 200 200"
-              className="h-64 w-64 text-[#C5A477]/45 sm:h-80 sm:w-80"
+              className="h-64 w-64 text-[#D7D5CC]/25 sm:h-80 sm:w-80"
               fill="none"
             >
               <circle cx="100" cy="100" r="88" stroke="currentColor" strokeWidth="0.7" />

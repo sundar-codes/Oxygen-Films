@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-midnight: #0B0B0D;
-  --color-obsidian: #131316;
-  --color-ivory: #F4F0E8;
-  --color-ivory-paper: #FAF8F4;
-  --color-champagne: #C5A477;
-  --color-soft-grey: #8C8982;
+  --color-charcoal: #111315;
+  --color-charcoal-soft: #181A1D;
+  --color-ivory: #F1F0EA;
+  --color-ivory-paper: #F7F6F2;
+  --color-stone: #D7D5CC;
+  --color-sage: #858E7C;
+  --color-graphite: #777872;
 
   --font-serif: "Cormorant Garamond", "Libre Baskerville", Georgia, serif;
   --font-brand: "Libre Baskerville", Georgia, serif;
@@ -15,45 +16,54 @@
 
 @layer base {
   html {
-    background-color: #0B0B0D;
-    color: #F4F0E8;
+    background-color: #111315;
+    color: #F1F0EA;
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     scroll-behavior: smooth;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #0B0B0D;
-    color: #F4F0E8;
+    background-color: #111315;
+    color: #F1F0EA;
   }
 
   ::selection {
-    background-color: #C5A477;
-    color: #0B0B0D;
+    background-color: #858E7C;
+    color: #F1F0EA;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0B0B0D;
+  background: #111315;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C5A477;
+  background: #777872;
   border-radius: 9999px;
 }
 
 .film-grain {
-  background-image: radial-gradient(rgba(244, 240, 232, 0.08) 1px, transparent 0);
+  background-image: radial-gradient(rgba(241, 240, 234, 0.06) 1px, transparent 0);
   background-size: 3px 3px;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 :focus-visible {
-  outline: 2px solid #C5A477;
+  outline: 2px solid #858E7C;
   outline-offset: 3px;
 }
 

@@ -1,24 +1,31 @@
-import { WEDDING_COLLECTIONS } from './driveManifest';
+import { WEDDING_COLLECTIONS, type DrivePhoto } from './driveManifest';
 
 export const STUDIO_INFO = {
   brand: 'OXYGEN',
+  businessName: 'Oxygen Films',
   subtitle: 'WEDDINGS - FILMS - STORIES',
   owner: 'Nithesh',
+  siteUrl: 'https://oxygen-films.vercel.app',
   fullAddress: 'SKM Illam, 95/64, Ramangalam Rd, R.S. Puram, Coimbatore, Tamil Nadu 641002',
   shortAddress: 'R.S. Puram, Coimbatore · Tamil Nadu',
+  locality: 'R.S. Puram, Coimbatore',
+  city: 'Coimbatore',
+  region: 'Tamil Nadu',
+  postalCode: '641002',
+  country: 'IN',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=SKM+Illam+95%2F64+Ramangalam+Rd+R.S.+Puram+Coimbatore+Tamil+Nadu+641002',
   instagramHandle: '@oxygen_films_',
-  instagramUrl: 'https://www.instagram.com/oxygen_films_?lqvp=d28xNGF2dDZzeXUw',
+  instagramUrl: 'https://www.instagram.com/oxygen_films_',
   whatsappNumber: (import.meta.env.VITE_OWNER_WHATSAPP_NUMBER || '').replace(/[^\d]/g, ''),
   heroHeadline: 'Some days deserve to live forever.',
-  heroSubheadline: 'Cinematic wedding films. Honest emotions. Stories that stay.',
+  heroSubheadline: 'Wedding photography & cinema films from Coimbatore — quiet light and honest stories.',
 };
 
 const homePagePhotos =
   WEDDING_COLLECTIONS.find((c) => c.folderName === 'HOME PAGE')?.photos ?? [];
 
-// Curate landscape HOME PAGE selects for full-bleed desktop/mobile hero
+// Curate landscape HOME PAGE selects for full-bleed desktop hero
 const heroIndices = [2, 5, 1, 10, 6]; // 03.jpg, 05(2).jpg B&W, 02.jpg, 10.jpg, 06.jpg
 export const HERO_FRAMES = heroIndices
   .map((i) => homePagePhotos[i])
@@ -26,23 +33,69 @@ export const HERO_FRAMES = heroIndices
   .map((photo, idx) => ({
     src: photo.src,
     thumbSrc: photo.thumbSrc,
-    alt: photo.alt,
-    caption: [
-      'Natural Light · Quiet Presence',
-      'Monochrome Poise · Studio Stillness',
-      'Heritage Stone · Sacred Vows',
-      'Coastal Horizon · Unhurried Grace',
-      'Veranda Morning · Timeless Warmth',
-    ][idx] ?? photo.alt,
-    objectPosition: idx === 1 ? '50% 26%' : idx === 0 ? '68% 45%' : '50% 45%',
-    mobileObjectPosition: [
-      '75% 50%', // 03.jpg: couple sits on right side of brick steps
-      '42% 28%', // 05(2).jpg: B&W bridal portrait
-      '55% 42%', // 02.jpg: couple framed centered in carved temple
-      '46% 45%', // 10.jpg: coastal rock couple
-      '58% 48%', // 06.jpg: Chettinad veranda couple
-    ][idx] ?? '50% 45%',
+    alt:
+      [
+        'Couple seated together on red brick steps in warm natural light — Oxygen Films Coimbatore',
+        'Monochrome bridal portrait in quiet studio stillness — Oxygen Films',
+        'South Indian wedding couple beside carved stone temple architecture — Oxygen Films',
+        'Couple on coastal shore at dusk — Oxygen Films wedding photography',
+        'Bride and groom in heritage Chettinad veranda light — Oxygen Films Coimbatore',
+      ][idx] ?? photo.alt,
+    caption:
+      [
+        'Natural Light · Quiet Presence',
+        'Monochrome Poise · Studio Stillness',
+        'Heritage Stone · Sacred Vows',
+        'Coastal Horizon · Unhurried Grace',
+        'Veranda Morning · Timeless Warmth',
+      ][idx] ?? photo.alt,
+    objectPosition: idx === 1 ? '50% 24%' : idx === 0 ? '68% 45%' : '50% 45%',
   }));
+
+const findByPath = (suffix: string): DrivePhoto | undefined =>
+  WEDDING_COLLECTIONS.flatMap((c) => c.photos).find((p) => p.src.endsWith(suffix));
+
+// Vertical portrait frames curated specifically for edge-to-edge full-screen mobile & tablet portrait hero
+const mobileCandidateSpecs = [
+  {
+    suffix: '/wedding/08-07.webp',
+    alt: 'South Indian bride and groom in traditional gold silk — Oxygen Films Coimbatore',
+    caption: 'Muhurtham · Heirloom Silk',
+    objectPosition: '50% 18%',
+  },
+  {
+    suffix: '/pre-wedding/07-05.webp',
+    alt: 'Couple walking hand in hand beneath green avenue trees — Oxygen Films',
+    caption: 'Morning Walk · Honest Joy',
+    objectPosition: '54% 38%',
+  },
+  {
+    suffix: '/pre-wedding/02-01.webp',
+    alt: 'Intimate couple portrait framed by white curtains — Oxygen Films Coimbatore',
+    caption: 'Sheer Light · Stillness',
+    objectPosition: '50% 24%',
+  },
+  {
+    suffix: '/pre-wedding/09-07.webp',
+    alt: 'Couple on sunlit brick steps under lush trees — Oxygen Films Coimbatore',
+    caption: 'Natural Light · Quiet Presence',
+    objectPosition: '76% 36%',
+  },
+];
+
+export const MOBILE_HERO_FRAMES = mobileCandidateSpecs
+  .map((item) => {
+    const photo = findByPath(item.suffix);
+    if (!photo) return null;
+    return {
+      src: photo.src,
+      thumbSrc: photo.thumbSrc,
+      alt: item.alt,
+      caption: item.caption,
+      objectPosition: item.objectPosition,
+    };
+  })
+  .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
 const brandCollection =
   WEDDING_COLLECTIONS.find((c) => c.folderName === 'BRAND Potraits')?.photos ?? [];
