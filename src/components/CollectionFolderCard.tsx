@@ -1,12 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
-import type { WeddingCollection } from '../data/driveManifest';
+import { ArrowUpRight, FolderOpen, Image as ImageIcon } from 'lucide-react';
+import type { DrivePhoto, WeddingCollection } from '../data/driveManifest';
+
+export interface FolderPreviewItem extends DrivePhoto {
+  subfolderId?: string;
+}
 
 interface CollectionFolderCardProps {
   collection: WeddingCollection;
   cardIndex: number;
   onOpen: (collectionId: string) => void;
+  onOpenPhoto?: (collectionId: string, photoIndex: number) => void;
   variant?: 'grid' | 'featured';
 }
 
@@ -14,10 +19,11 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
   collection,
   cardIndex,
   onOpen,
+  onOpenPhoto,
   variant = 'grid',
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const cardRef = useRef<HTMLAnchorElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const inView = useInView(cardRef, { amount: 0.18 });
   const [hovered, setHovered] = useState(false);
 
@@ -29,7 +35,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
 
   const totalPhotos = collection.photos.length;
 
-  // Auto-swap strictly inside this folder's Drive photos only while visible in viewport
+  // Auto-swap strictly within this folder's photographs while card is visible in viewport
   useEffect(() => {
     if (prefersReducedMotion || !inView || totalPhotos <= 1) return;
     const intervalMs = 2400 + (cardIndex % 4) * 200;
@@ -46,52 +52,73 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
     }
   };
 
-  const frontPhoto = collection.photos[photoIdx] ?? collection.photos[0];
+  const frontPhoto: FolderPreviewItem = collection.photos[photoIdx] ?? collection.photos[0];
   const backLeftPhoto = collection.photos[(photoIdx + 1) % totalPhotos] ?? frontPhoto;
   const backRightPhoto = collection.photos[(photoIdx + 2) % totalPhotos] ?? frontPhoto;
   const isFeatured = variant === 'featured';
   const indexLabel = String(cardIndex + 1).padStart(2, '0');
 
+  const handleOpenFolder = (e: React.MouseEvent) => {
+    e.preventDefault();
+    onOpen(collection.id);
+  };
+
+  const handleOpenPreviewItem = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (frontPhoto.subfolderId) {
+      onOpen(frontPhoto.subfolderId);
+      return;
+    }
+    if (onOpenPhoto) {
+      onOpenPhoto(collection.id, photoIdx);
+    } else {
+      onOpen(collection.id);
+    }
+  };
+
   return (
     <motion.article
+      ref={cardRef}
       initial={prefersReducedMotion ? false : { opacity: 0.94, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={() => setHovered(false)}
       className="group relative pt-4 sm:pt-5"
     >
-      <a
-        ref={cardRef}
-        href={`/collections/${collection.id}`}
-        onClick={(e) => {
-          e.preventDefault();
-          onOpen(collection.id);
-        }}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={() => setHovered(false)}
-        aria-label={`Open ${collection.displayTitle} photography collection (${collection.count} photographs)`}
-        className="relative block w-full text-left focus-visible:outline-none"
-      >
-        {/* Physical Folder Spine Tab — neutral stone/charcoal craftsmanship */}
-        <div className="relative z-0 flex items-end justify-between pl-1.5 pr-2 sm:pl-2 sm:pr-3">
-          <div className="inline-flex items-center gap-1.5 rounded-t-xl border border-b-0 border-[#111315]/15 bg-[#181A1D] px-2.5 py-1 shadow-[0_-4px_12px_rgba(17,19,21,0.06)] sm:rounded-t-2xl sm:px-3.5 sm:py-1.5">
-            <span className="font-sans text-[9px] font-medium tracking-[0.16em] text-[#D7D5CC] uppercase tabular-nums sm:text-[10px]">
-              {indexLabel} · {collection.count}
-            </span>
-          </div>
-
-          <span className="hidden pb-1 font-sans text-[10px] tracking-[0.16em] text-[#777872] uppercase transition-colors group-hover:text-[#111315] sm:inline">
-            {collection.category}
-          </span>
-        </div>
-
-        {/* Layered Photo Folder Sleeve */}
-        <div
-          className={`relative z-10 rounded-2xl border border-[#111315]/12 bg-[#181A1D] shadow-[0_18px_38px_-16px_rgba(17,19,21,0.28)] transition-all duration-400 group-hover:border-[#858E7C]/70 group-hover:shadow-[0_26px_52px_-16px_rgba(17,19,21,0.38)] sm:rounded-3xl ${
-            isFeatured ? 'p-3.5 sm:p-5' : 'p-2 sm:p-3.5'
-          }`}
+      {/* Physical Folder Spine Tab showing original folder index & total count */}
+      <div className="relative z-0 flex items-end justify-between pl-1.5 pr-2 sm:pl-2 sm:pr-3">
+        <a
+          href={`/collections/${collection.id}`}
+          onClick={handleOpenFolder}
+          className="inline-flex items-center gap-1.5 rounded-t-xl border border-b-0 border-[#111315]/15 bg-[#181A1D] px-2.5 py-1 shadow-[0_-4px_12px_rgba(17,19,21,0.06)] transition-colors hover:text-[#F1F0EA] sm:rounded-t-2xl sm:px-3.5 sm:py-1.5"
         >
-          {/* Stacked Prints Inside Folder */}
+          <FolderOpen className="h-3 w-3 text-[#858E7C]" strokeWidth={1.7} />
+          <span className="font-sans text-[9px] font-medium tracking-[0.14em] text-[#D7D5CC] uppercase tabular-nums sm:text-[10px]">
+            {indexLabel} · {collection.count} photos
+          </span>
+        </a>
+
+        <span className="hidden pb-1 font-sans text-[10px] tracking-[0.16em] text-[#777872] uppercase transition-colors group-hover:text-[#111315] sm:inline">
+          {collection.category}
+        </span>
+      </div>
+
+      {/* Layered Photo Folder Sleeve */}
+      <div
+        className={`relative z-10 rounded-2xl border border-[#111315]/12 bg-[#181A1D] shadow-[0_18px_38px_-16px_rgba(17,19,21,0.28)] transition-all duration-400 group-hover:border-[#858E7C]/65 group-hover:shadow-[0_26px_52px_-16px_rgba(17,19,21,0.38)] sm:rounded-3xl ${
+          isFeatured ? 'p-3.5 sm:p-5' : 'p-2 sm:p-3.5'
+        }`}
+      >
+        {/* CLICK TARGET A: Main photograph & central folder area -> Opens dedicated Collection gallery page */}
+        <a
+          href={`/collections/${collection.id}`}
+          onClick={handleOpenFolder}
+          aria-label={`Open ${collection.folderName} collection gallery (${collection.count} photographs)`}
+          className="block w-full text-left focus-visible:outline-none"
+        >
           <div
             className={`relative mx-auto w-full pt-2 pb-1 ${
               isFeatured ? 'px-2.5 sm:px-4' : 'px-1.5 sm:px-2.5'
@@ -133,7 +160,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
               />
             </div>
 
-            {/* Main Uncropped Cover Print */}
+            {/* Front Active Uncropped Cover Photo */}
             <div className="relative z-10 aspect-[4/5] w-full overflow-hidden rounded-xl border border-[#D7D5CC]/15 bg-[#111315] shadow-[0_10px_26px_rgba(0,0,0,0.42)] transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 sm:rounded-2xl">
               <AnimatePresence mode="sync">
                 <motion.img
@@ -145,7 +172,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
                       ? '(max-width: 768px) 90vw, 42vw'
                       : '(max-width: 640px) 44vw, (max-width: 1024px) 30vw, 22vw'
                   }
-                  alt={`${collection.displayTitle} photography by Oxygen Films Coimbatore — frame ${photoIdx + 1}`}
+                  alt={`${collection.folderName} — ${frontPhoto.fileName} (${photoIdx + 1} of ${collection.count})`}
                   loading="lazy"
                   draggable={false}
                   onContextMenu={(e) => e.preventDefault()}
@@ -157,7 +184,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
                 />
               </AnimatePresence>
 
-              {/* Soft Neutral Indicator Bars */}
+              {/* Bottom subtle position indicator bars */}
               <div
                 className="pointer-events-none absolute inset-x-3 bottom-2 flex items-center gap-1"
                 aria-hidden="true"
@@ -177,52 +204,77 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
             </div>
           </div>
 
-          {/* Clean Compact Folder Pocket Label */}
+          {/* Original Folder Name + Open Folder Cue */}
           <div
-            className={`mt-2 rounded-xl border border-[#D7D5CC]/12 bg-[#111315]/95 transition-colors duration-300 group-hover:border-[#858E7C]/45 sm:mt-3 sm:rounded-2xl ${
-              isFeatured ? 'px-4 py-3.5 sm:px-5 sm:py-4' : 'px-2.5 py-2.5 sm:px-4 sm:py-3.5'
+            className={`mt-2 flex items-start justify-between gap-2 px-1 transition-opacity sm:mt-2.5 sm:px-1.5 ${
+              isFeatured ? 'py-1' : 'min-h-[2.6rem] sm:min-h-[3.1rem]'
             }`}
           >
-            <div
-              className={`flex items-center justify-between gap-1.5 sm:gap-2.5 ${
-                isFeatured ? '' : 'min-h-[2.65rem] sm:min-h-[3.25rem]'
-              }`}
-            >
-              <div className="min-w-0">
-                <h3
-                  className={`font-serif font-normal leading-tight text-[#F1F0EA] ${
-                    isFeatured
-                      ? 'text-2xl sm:text-[1.75rem]'
-                      : 'text-[0.95rem] sm:text-xl'
-                  }`}
-                >
-                  {collection.displayTitle}
-                </h3>
-                <p
-                  className={`mt-0.5 line-clamp-1 font-sans font-light text-[#777872] ${
-                    isFeatured ? 'text-xs sm:text-sm' : 'hidden sm:block sm:text-xs'
-                  }`}
-                >
-                  {collection.subtitle}
-                </p>
-              </div>
-
-              <span
-                className={`flex shrink-0 items-center justify-center rounded-full border border-[#D7D5CC]/25 text-[#F1F0EA] transition-all duration-300 group-hover:border-[#F1F0EA] group-hover:bg-[#F1F0EA] group-hover:text-[#111315] ${
-                  isFeatured ? 'h-9 w-9' : 'h-6 w-6 sm:h-8 sm:w-8'
+            <div className="min-w-0">
+              <h3
+                className={`font-serif font-normal leading-tight text-[#F1F0EA] transition-colors group-hover:text-[#D7D5CC] ${
+                  isFeatured
+                    ? 'text-2xl sm:text-[1.75rem]'
+                    : 'text-[0.95rem] sm:text-xl'
                 }`}
               >
-                <ArrowUpRight
-                  className={`transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                    isFeatured ? 'h-4 w-4' : 'h-3 w-3 sm:h-3.5 sm:w-3.5'
-                  }`}
-                  strokeWidth={1.6}
-                />
-              </span>
+                {collection.folderName}
+              </h3>
+              <p
+                className={`mt-0.5 line-clamp-1 font-sans font-light text-[#777872] ${
+                  isFeatured ? 'text-xs sm:text-sm' : 'hidden sm:block sm:text-xs'
+                }`}
+              >
+                {collection.subtitle}
+              </p>
             </div>
+            <span
+              className={`shrink-0 pt-0.5 font-sans text-[9px] tracking-[0.14em] text-[#858E7C] uppercase sm:text-[10px] ${
+                isFeatured ? 'inline' : 'hidden sm:inline'
+              }`}
+            >
+              Open folder
+            </span>
           </div>
-        </div>
-      </a>
+        </a>
+
+        {/* CLICK TARGET B: Active Filename + Arrow -> Opens this exact previewed photo in Lightbox (or navigates if subfolder) */}
+        <a
+          href={`/collections/${collection.id}?photo=${photoIdx + 1}`}
+          onClick={handleOpenPreviewItem}
+          title={`View ${frontPhoto.fileName} in Lightbox`}
+          aria-label={`Open photo ${frontPhoto.fileName} from ${collection.folderName} in lightbox`}
+          className={`group/file mt-2 flex items-center justify-between gap-1.5 rounded-xl border border-[#D7D5CC]/16 bg-[#111315]/95 transition-all duration-250 hover:border-[#858E7C] hover:bg-[#111315] sm:mt-2.5 ${
+            isFeatured ? 'px-4 py-2.5' : 'px-2.5 py-2 sm:px-3.5 sm:py-2.5'
+          }`}
+        >
+          <span className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <ImageIcon
+              className="h-3 w-3 shrink-0 text-[#858E7C] transition-colors group-hover/file:text-[#F1F0EA] sm:h-3.5 sm:w-3.5"
+              strokeWidth={1.7}
+            />
+            <span className="truncate font-sans text-[10px] tracking-[0.06em] text-[#D7D5CC] transition-colors group-hover/file:text-[#F1F0EA] sm:text-xs">
+              {frontPhoto.fileName}
+            </span>
+          </span>
+
+          <span className="flex shrink-0 items-center gap-1">
+            <span className="hidden font-sans text-[9px] tracking-[0.14em] text-[#777872] uppercase transition-colors group-hover/file:text-[#858E7C] sm:inline">
+              View photo
+            </span>
+            <span
+              className={`flex items-center justify-center rounded-full border border-[#D7D5CC]/25 text-[#F1F0EA] transition-all duration-250 group-hover/file:border-[#F1F0EA] group-hover/file:bg-[#F1F0EA] group-hover/file:text-[#111315] ${
+                isFeatured ? 'h-7 w-7' : 'h-5.5 w-5.5 sm:h-6.5 sm:w-6.5'
+              }`}
+            >
+              <ArrowUpRight
+                className="h-3 w-3 transition-transform duration-250 group-hover/file:translate-x-0.5 group-hover/file:-translate-y-0.5"
+                strokeWidth={1.7}
+              />
+            </span>
+          </span>
+        </a>
+      </div>
     </motion.article>
   );
 };

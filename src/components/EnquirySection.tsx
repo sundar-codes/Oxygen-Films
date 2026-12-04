@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { STUDIO_INFO } from '../data/oxygenData';
 import {
-  COUNTRY_CODES,
   EVENT_TYPES,
   buildWhatsAppEnquiryText,
   sanitizePhoneDigits,
@@ -129,11 +128,18 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
 
   const handleWhatsApp = () => {
     setWhatsappFallback(null);
-    const sanitized: EnquiryPayload = {
-      ...form,
-      phone: sanitizePhoneDigits(form.phone),
-    };
-    const text = buildWhatsAppEnquiryText(sanitized);
+    if (form.phone.trim()) {
+      const check = validateEnquiry(form);
+      if (check.errors.phone || check.errors.countryCode) {
+        setErrors((prev) => ({
+          ...prev,
+          ...(check.errors.phone ? { phone: check.errors.phone } : {}),
+          ...(check.errors.countryCode ? { countryCode: check.errors.countryCode } : {}),
+        }));
+        return;
+      }
+    }
+    const text = buildWhatsAppEnquiryText(form);
 
     if (STUDIO_INFO.whatsappNumber) {
       const url = `https://wa.me/${STUDIO_INFO.whatsappNumber}?text=${encodeURIComponent(text)}`;
@@ -288,44 +294,41 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               )}
             </div>
 
-            {/* 3. Mobile Number */}
+            {/* 3. Indian Mobile Number (+91) */}
             <div>
               <label
                 htmlFor="enquiry-phone"
                 className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
               >
-                Mobile Number *
+                Indian Mobile Number (+91) *
               </label>
               <div className="flex gap-2">
-                <select
-                  aria-label="Country code"
-                  value={form.countryCode}
-                  onChange={(e) => updateField('countryCode', e.target.value)}
-                  className="w-[104px] shrink-0 rounded-xl border border-[#D7D5CC] bg-[#F1F0EA] px-3 py-3 font-sans text-sm text-[#111315] transition-colors focus:border-[#111315] focus:outline-none"
+                <div
+                  aria-label="Country code +91 India"
+                  className="flex shrink-0 items-center rounded-xl border border-[#D7D5CC] bg-[#E8E6DF] px-3.5 py-3 font-sans text-sm font-medium text-[#111315]"
                 >
-                  {COUNTRY_CODES.map((c) => (
-                    <option key={c.code} value={c.code}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+                  +91 (IN)
+                </div>
 
                 <input
                   id="enquiry-phone"
                   type="tel"
-                  inputMode="numeric"
+                  inputMode="tel"
                   autoComplete="tel-national"
                   required
+                  maxLength={18}
                   placeholder="98765 43210"
                   value={form.phone}
                   onChange={(e) => updateField('phone', sanitizePhoneDigits(e.target.value))}
                   className={`${FIELD_CLASSES} ${
-                    errors.phone ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                    errors.phone || errors.countryCode ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
                   }`}
                 />
               </div>
-              {errors.phone && (
-                <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.phone}</p>
+              {(errors.phone || errors.countryCode) && (
+                <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">
+                  {errors.phone || errors.countryCode}
+                </p>
               )}
             </div>
 
@@ -369,7 +372,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 id="enquiry-location"
                 type="text"
                 required
-                placeholder="City, venue or destination (e.g. Coimbatore, Chennai, destination wedding)"
+                placeholder="City or venue in India (e.g. Coimbatore, Chennai, Kochi)"
                 value={form.location}
                 onChange={(e) => updateField('location', e.target.value)}
                 className={`${FIELD_CLASSES} ${
@@ -423,8 +426,8 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
 
           <div className="mt-7 flex flex-col items-stretch justify-between gap-4 border-t border-[#D7D5CC] pt-6 sm:flex-row sm:items-center">
             <p className="font-sans text-xs font-light leading-relaxed text-[#777872]">
-              Submitting sends an email receipt; dates are confirmed only after Nithesh reviews
-              your celebration schedule.
+              Currently accepting event enquiries across India (+91). Submitting sends an email
+              receipt; dates are confirmed only after Nithesh reviews your celebration schedule.
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:shrink-0">

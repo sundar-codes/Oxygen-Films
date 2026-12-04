@@ -6,11 +6,13 @@ import { CollectionFolderCard } from './CollectionFolderCard';
 
 interface CollectionsSectionProps {
   onOpenCollection: (collectionId: string) => void;
+  onOpenPhoto?: (collectionId: string, photoIndex: number) => void;
   onNavigate?: (path: string) => void;
 }
 
 export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
   onOpenCollection,
+  onOpenPhoto,
   onNavigate,
 }) => {
   // Derive categories dynamically strictly from verified Drive folder dataset
@@ -118,6 +120,7 @@ export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
               collection={collection}
               cardIndex={idx}
               onOpen={onOpenCollection}
+              onOpenPhoto={onOpenPhoto}
             />
           ))}
         </div>

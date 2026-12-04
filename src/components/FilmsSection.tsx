@@ -174,7 +174,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onNavigate }) => {
         <div className="flex flex-col justify-between gap-4 border-b border-[#D7D5CC]/15 pb-7 lg:flex-row lg:items-end">
           <div>
             <p className="font-sans text-[11px] tracking-[0.24em] text-[#858E7C] uppercase">
-              Screening Room · {DRIVE_FILMS.length} Motion Stories
+              Screening Room · {DRIVE_FILMS.length} films to explore
             </p>
             <h1 className="mt-2 font-serif text-4xl leading-[1.08] font-normal text-[#F1F0EA] sm:text-5xl">
               Wedding Films &amp; Cinematography

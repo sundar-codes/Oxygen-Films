@@ -79,29 +79,60 @@ const parseRoute = (): AppRoute => {
   return { kind: 'not-found' };
 };
 
+const readPhotoIndexFromUrl = (): number | null => {
+  if (typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('photo');
+  if (!raw) return null;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < 1) return null;
+  return parsed - 1;
+};
+
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() => parseRoute());
+  const [requestedPhotoIndex, setRequestedPhotoIndex] = useState<number | null>(() =>
+    readPhotoIndexFromUrl()
+  );
   const [introReady, setIntroReady] = useState(false);
   const [cookieModalOpen, setCookieModalOpen] = useState(false);
 
   const navigate = useCallback((targetPath: string) => {
     const cleanTarget = targetPath === '/' ? '/' : targetPath.replace(/\/+$/, '');
-    if (window.location.pathname !== cleanTarget || window.location.hash) {
+    if (
+      window.location.pathname + window.location.search !== cleanTarget ||
+      window.location.hash
+    ) {
       window.history.pushState(null, '', cleanTarget);
     }
+    setRequestedPhotoIndex(readPhotoIndexFromUrl());
     setRoute(parseRoute());
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const openCollection = useCallback(
     (collectionId: string) => {
+      setRequestedPhotoIndex(null);
       navigate(`/collections/${collectionId}`);
     },
     [navigate]
   );
 
+  const openCollectionPhoto = useCallback(
+    (collectionId: string, photoIndex: number) => {
+      const target = `/collections/${collectionId}?photo=${photoIndex + 1}`;
+      window.history.pushState(null, '', target);
+      setRequestedPhotoIndex(photoIndex);
+      setRoute(parseRoute());
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    []
+  );
+
   useEffect(() => {
-    const onPopState = () => setRoute(parseRoute());
+    const onPopState = () => {
+      setRequestedPhotoIndex(readPhotoIndexFromUrl());
+      setRoute(parseRoute());
+    };
     window.addEventListener('popstate', onPopState);
     window.addEventListener('hashchange', onPopState);
     return () => {
@@ -155,6 +186,7 @@ export function App() {
               <HomeFeaturedSections
                 onNavigate={navigate}
                 onOpenCollection={openCollection}
+                onOpenPhoto={openCollectionPhoto}
               />
               <AboutSection mode="preview" onNavigate={navigate} />
               <EnquirySection mode="section" onNavigate={navigate} />
@@ -164,6 +196,7 @@ export function App() {
           {route.kind === 'collections' && (
             <CollectionsSection
               onOpenCollection={openCollection}
+              onOpenPhoto={openCollectionPhoto}
               onNavigate={navigate}
             />
           )}
@@ -171,6 +204,7 @@ export function App() {
           {route.kind === 'collection' && (
             <CollectionGalleryView
               collection={route.collection}
+              initialPhotoIndex={requestedPhotoIndex}
               onBack={() => navigate('/collections')}
               onSwitchCollection={openCollection}
             />

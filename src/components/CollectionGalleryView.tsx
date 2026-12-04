@@ -6,23 +6,42 @@ import { Lightbox } from './Lightbox';
 
 interface CollectionGalleryViewProps {
   collection: WeddingCollection;
+  initialPhotoIndex?: number | null;
   onBack: () => void;
   onSwitchCollection: (collectionId: string) => void;
 }
 
 export const CollectionGalleryView: React.FC<CollectionGalleryViewProps> = ({
   collection,
+  initialPhotoIndex = null,
   onBack,
   onSwitchCollection,
 }) => {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(() => {
+    if (
+      typeof initialPhotoIndex === 'number' &&
+      initialPhotoIndex >= 0 &&
+      initialPhotoIndex < collection.photos.length
+    ) {
+      return initialPhotoIndex;
+    }
+    return null;
+  });
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
   const [retryTokens, setRetryTokens] = useState<Record<string, number>>({});
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-    setLightboxIndex(null);
-  }, [collection.id]);
+    if (
+      typeof initialPhotoIndex === 'number' &&
+      initialPhotoIndex >= 0 &&
+      initialPhotoIndex < collection.photos.length
+    ) {
+      setLightboxIndex(initialPhotoIndex);
+    } else {
+      setLightboxIndex(null);
+    }
+  }, [collection.id, collection.photos.length, initialPhotoIndex]);
 
   const markFailed = (photoId: string) => {
     setFailedPhotos((prev) => ({ ...prev, [photoId]: true }));
@@ -216,9 +235,14 @@ export const CollectionGalleryView: React.FC<CollectionGalleryViewProps> = ({
 
       <Lightbox
         photos={collection.photos}
-        collectionLabel={collection.displayTitle}
+        collectionLabel={collection.folderName}
         activeIndex={lightboxIndex}
-        onClose={() => setLightboxIndex(null)}
+        onClose={() => {
+          setLightboxIndex(null);
+          if (typeof window !== 'undefined' && window.location.search.includes('photo=')) {
+            window.history.replaceState(null, '', `/collections/${collection.id}`);
+          }
+        }}
         onSelect={(idx) => setLightboxIndex(idx)}
       />
     </section>
