@@ -13,7 +13,7 @@ export interface VideoNodeRes {
   writableEnded?: boolean;
   setHeader: (name: string, value: string) => void;
   write: (chunk: unknown) => boolean;
-  end: (data?: string) => void;
+  end: (data?: string | Uint8Array) => void;
   once?: (event: string, listener: () => void) => void;
 }
 

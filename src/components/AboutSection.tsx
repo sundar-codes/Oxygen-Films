@@ -67,6 +67,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 >
                   <img
                     src={OWNER_PORTRAIT.thumbSrc}
+                    srcSet={`${OWNER_PORTRAIT.thumbSrc} 720w, ${OWNER_PORTRAIT.src} 1680w`}
+                    sizes="(max-width: 1024px) 78vw, 460px"
                     alt="Nithesh, founder of Oxygen Films wedding studio in Coimbatore"
                     loading="lazy"
                     decoding="async"

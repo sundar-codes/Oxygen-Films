@@ -60,6 +60,8 @@ export const Hero: React.FC<HeroProps> = ({
             <motion.img
               key={`mob-${mobileFrame.thumbSrc}`}
               src={mobileFrame.thumbSrc}
+              srcSet={`${mobileFrame.thumbSrc} 720w, ${mobileFrame.src} 1680w`}
+              sizes="100vw"
               alt={mobileFrame.alt}
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}

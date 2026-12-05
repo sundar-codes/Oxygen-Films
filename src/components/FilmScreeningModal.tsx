@@ -11,16 +11,18 @@ interface FilmScreeningModalProps {
 export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, onClose }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [streamKey, setStreamKey] = useState(0);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [isReady, setIsReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasFrame, setHasFrame] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [streamError, setStreamError] = useState(false);
   const [naturalRatio, setNaturalRatio] = useState<number | null>(null);
 
   useEffect(() => {
     if (!film) return;
     setStreamKey(0);
-    setHasStarted(false);
-    setIsReady(false);
+    setIsPlaying(false);
+    setHasFrame(false);
+    setAutoplayBlocked(false);
     setStreamError(false);
     setNaturalRatio(null);
 
@@ -38,25 +40,44 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
     };
   }, [film, onClose]);
 
+  useEffect(() => {
+    if (!film) return;
+    const el = videoRef.current;
+    if (!el) return;
+
+    const tryStart = async () => {
+      try {
+        await el.play();
+        setAutoplayBlocked(false);
+      } catch (err) {
+        if ((err as DOMException)?.name === 'NotAllowedError') {
+          setAutoplayBlocked(true);
+        }
+      }
+    };
+    void tryStart();
+  }, [film, streamKey]);
+
   const fallbackRatio = film && film.height > 0 ? film.width / film.height : 16 / 9;
   const effectiveRatio = naturalRatio && naturalRatio > 0 ? naturalRatio : fallbackRatio;
   const isPortrait = effectiveRatio < 0.92;
   const streamSrc = film ? `/api/video?id=${encodeURIComponent(film.id)}` : '';
 
-  const handleStartPlayback = () => {
-    setHasStarted(true);
+  const handleManualPlay = () => {
+    setAutoplayBlocked(false);
     setStreamError(false);
     const el = videoRef.current;
     if (!el) return;
     void el.play().catch(() => {
-      // Allow native controls to handle retry if browser blocks programmatic start
+      setAutoplayBlocked(true);
     });
   };
 
   const handleRetryStream = () => {
     setStreamError(false);
-    setIsReady(false);
-    setHasStarted(false);
+    setHasFrame(false);
+    setIsPlaying(false);
+    setAutoplayBlocked(false);
     setStreamKey((k) => k + 1);
   };
 
@@ -112,9 +133,10 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
                 key={`${film.id}-${streamKey}`}
                 src={streamSrc}
                 poster={film.poster}
+                autoPlay
                 controls
                 playsInline
-                preload="metadata"
+                preload="auto"
                 controlsList="nodownload"
                 disablePictureInPicture
                 onContextMenu={(e) => e.preventDefault()}
@@ -123,25 +145,26 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
                   if (v.videoWidth > 0 && v.videoHeight > 0) {
                     setNaturalRatio(v.videoWidth / v.videoHeight);
                   }
-                  setIsReady(true);
                 }}
-                onCanPlay={() => setIsReady(true)}
-                onPlay={() => {
-                  setHasStarted(true);
-                  setStreamError(false);
+                onLoadedData={() => setHasFrame(true)}
+                onPlaying={() => {
+                  setIsPlaying(true);
+                  setHasFrame(true);
+                  setAutoplayBlocked(false);
                 }}
+                onPause={() => setIsPlaying(false)}
                 onError={() => {
                   setStreamError(true);
-                  setIsReady(true);
+                  setIsPlaying(false);
                 }}
                 style={{ aspectRatio: String(effectiveRatio) }}
                 className="block h-auto max-h-[calc(92dvh-112px)] w-full object-contain"
               />
 
-              {!hasStarted && !streamError && (
+              {autoplayBlocked && !isPlaying && !streamError && (
                 <button
                   type="button"
-                  onClick={handleStartPlayback}
+                  onClick={handleManualPlay}
                   aria-label={`Play ${film.title}`}
                   className="group absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#111315]/35 backdrop-blur-[1px] transition-colors hover:bg-[#111315]/20"
                 >
@@ -149,16 +172,16 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
                     <Play className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6" />
                   </span>
                   <span className="rounded-full border border-[#D7D5CC]/30 bg-[#111315]/85 px-4 py-1 font-sans text-[10px] tracking-[0.2em] text-[#F1F0EA] uppercase">
-                    Play Film
+                    Tap to Play Film
                   </span>
                 </button>
               )}
 
-              {hasStarted && !isReady && !streamError && (
-                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#111315]/40">
+              {!hasFrame && !autoplayBlocked && !streamError && (
+                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#111315]/30">
                   <span className="inline-flex items-center gap-2 rounded-full border border-[#D7D5CC]/30 bg-[#111315]/85 px-4 py-1.5 font-sans text-[11px] tracking-[0.16em] text-[#F1F0EA] uppercase backdrop-blur-sm">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#858E7C]" />
-                    <span>Loading Film Stream...</span>
+                    <span>Starting Film Stream...</span>
                   </span>
                 </div>
               )}

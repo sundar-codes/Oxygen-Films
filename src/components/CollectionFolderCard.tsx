@@ -52,7 +52,11 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
 
           {coverPhoto && (
             <img
-              src={coverPhoto.thumbSrc}
+              src={isFeatured ? coverPhoto.src : coverPhoto.thumbSrc}
+              srcSet={
+                isFeatured ? `${coverPhoto.thumbSrc} 720w, ${coverPhoto.src} 1680w` : undefined
+              }
+              sizes={isFeatured ? '(max-width: 640px) 92vw, 460px' : undefined}
               width={coverPhoto.width}
               height={coverPhoto.height}
               alt={`${collection.folderName} photography collection cover — Oxygen Films Coimbatore`}

@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Film, Play } from 'lucide-react';
 import { DRIVE_FILMS, type DriveFilm } from '../data/driveManifest';
+import { warmFilmStream } from '../utils/videoWarmup';
 
 const FilmScreeningModal = lazy(() =>
   import('./FilmScreeningModal').then((m) => ({ default: m.FilmScreeningModal }))
@@ -133,6 +134,9 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onNavigate }) => {
                 >
                   <button
                     type="button"
+                    onPointerEnter={() => warmFilmStream(film.id)}
+                    onTouchStart={() => warmFilmStream(film.id)}
+                    onFocus={() => warmFilmStream(film.id)}
                     onClick={() => setActiveFilm(film)}
                     aria-label={`Watch ${film.title}`}
                     className="block w-full overflow-hidden rounded-xl border border-[#D7D5CC]/12 bg-[#181A1D] text-left shadow-[0_18px_36px_-16px_rgba(0,0,0,0.6)] transition-all duration-300 hover:border-[#858E7C]/65 sm:rounded-2xl"

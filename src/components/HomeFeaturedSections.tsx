@@ -7,6 +7,7 @@ import {
   type DriveFilm,
 } from '../data/driveManifest';
 import { CollectionFolderCard } from './CollectionFolderCard';
+import { warmFilmStream } from '../utils/videoWarmup';
 
 const FilmScreeningModal = lazy(() =>
   import('./FilmScreeningModal').then((m) => ({ default: m.FilmScreeningModal }))
@@ -110,6 +111,9 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
               <div className="min-w-0 lg:col-span-7">
                 <button
                   type="button"
+                  onPointerEnter={() => warmFilmStream(featuredFilm.id)}
+                  onTouchStart={() => warmFilmStream(featuredFilm.id)}
+                  onFocus={() => warmFilmStream(featuredFilm.id)}
                   onClick={() => setActiveFilm(featuredFilm)}
                   aria-label={`Watch featured film: ${featuredFilm.title}`}
                   className="group block w-full overflow-hidden rounded-2xl border border-[#D7D5CC]/18 bg-[#181A1D] p-3 text-left shadow-[0_26px_64px_-24px_rgba(0,0,0,0.75)] transition-all duration-300 hover:border-[#858E7C]/65 sm:rounded-3xl sm:p-4"
