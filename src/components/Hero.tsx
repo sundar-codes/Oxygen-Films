@@ -15,10 +15,22 @@ export const Hero: React.FC<HeroProps> = ({
   onScrollNext,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  );
   const prefersReducedMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const parallaxY = useTransform(scrollY, [0, 720], ['0%', '8%']);
   const contentOpacity = useTransform(scrollY, [0, 520], [1, 0.25]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const mobileCount = MOBILE_HERO_FRAMES.length || HERO_FRAMES.length;
   const desktopCount = HERO_FRAMES.length;
@@ -42,12 +54,12 @@ export const Hero: React.FC<HeroProps> = ({
       className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#111315] text-[#F1F0EA]"
     >
       {/* MOBILE & PORTRAIT TABLET (< lg): Immersive edge-to-edge vertical portrait photography */}
-      {mobileFrame && (
-        <div className="pointer-events-none absolute inset-0 lg:hidden">
+      {!isDesktop && mobileFrame && (
+        <div className="pointer-events-none absolute inset-0">
           <AnimatePresence mode="sync">
             <motion.img
-              key={`mob-${mobileFrame.src}`}
-              src={mobileFrame.src}
+              key={`mob-${mobileFrame.thumbSrc}`}
+              src={mobileFrame.thumbSrc}
               alt={mobileFrame.alt}
               draggable={false}
               onContextMenu={(e) => e.preventDefault()}
@@ -57,7 +69,8 @@ export const Hero: React.FC<HeroProps> = ({
               transition={{ duration: 0.9, ease: 'easeInOut' }}
               style={{ objectPosition: mobileFrame.objectPosition }}
               className="absolute inset-0 h-full w-full select-none object-cover"
-              fetchPriority="high"
+              decoding="async"
+              fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
             />
           </AnimatePresence>
 
@@ -69,10 +82,10 @@ export const Hero: React.FC<HeroProps> = ({
       )}
 
       {/* DESKTOP (lg+): Balanced widescreen cinematic composition without boxed borders */}
-      {desktopFrame && (
+      {isDesktop && desktopFrame && (
         <motion.div
           style={prefersReducedMotion ? undefined : { y: parallaxY }}
-          className="pointer-events-none absolute inset-0 hidden scale-105 lg:block"
+          className="pointer-events-none absolute inset-0 scale-105"
         >
           <AnimatePresence mode="sync">
             <motion.img
@@ -90,7 +103,8 @@ export const Hero: React.FC<HeroProps> = ({
               }}
               style={{ objectPosition: desktopFrame.objectPosition }}
               className="absolute inset-0 h-full w-full select-none object-cover"
-              fetchPriority="high"
+              decoding="async"
+              fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
             />
           </AnimatePresence>
 

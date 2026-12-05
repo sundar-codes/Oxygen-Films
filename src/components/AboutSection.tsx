@@ -1,6 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowUpRight, ExternalLink, Instagram, MapPin } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ExternalLink,
+  Instagram,
+  Mail,
+  MapPin,
+  MessageCircle,
+} from 'lucide-react';
 import { ABOUT_COMPANION_FRAME, OWNER_PORTRAIT, STUDIO_INFO } from '../data/oxygenData';
 
 interface AboutSectionProps {
@@ -58,11 +66,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   className="w-full overflow-hidden"
                 >
                   <img
-                    src={OWNER_PORTRAIT.src}
-                    srcSet={`${OWNER_PORTRAIT.thumbSrc} 720w, ${OWNER_PORTRAIT.src} 1680w`}
-                    sizes="(max-width: 1024px) 78vw, 34vw"
+                    src={OWNER_PORTRAIT.thumbSrc}
                     alt="Nithesh, founder of Oxygen Films wedding studio in Coimbatore"
                     loading="lazy"
+                    decoding="async"
                     draggable={false}
                     onContextMenu={(e) => e.preventDefault()}
                     className="block h-auto w-full select-none"
@@ -151,7 +158,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#858E7C]" strokeWidth={1.7} />
                     <span>{STUDIO_INFO.fullAddress}</span>
                   </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-4">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-2.5">
                     <a
                       href={STUDIO_INFO.mapsUrl}
                       target="_blank"
@@ -169,6 +176,22 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     >
                       <Instagram className="h-3.5 w-3.5" />
                       <span>{STUDIO_INFO.instagramHandle}</span>
+                    </a>
+                    <a
+                      href={STUDIO_INFO.emailHref}
+                      className="inline-flex items-center gap-1.5 font-sans text-xs text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 hover:text-[#777872]"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-[#858E7C]" />
+                      <span>{STUDIO_INFO.email}</span>
+                    </a>
+                    <a
+                      href={`https://wa.me/${STUDIO_INFO.whatsappNumber}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-sans text-xs text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 hover:text-[#777872]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5 text-[#858E7C]" />
+                      <span>{STUDIO_INFO.whatsappDisplay}</span>
                     </a>
                   </div>
                 </div>

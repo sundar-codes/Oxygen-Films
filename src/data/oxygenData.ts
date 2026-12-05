@@ -17,7 +17,10 @@ export const STUDIO_INFO = {
     'https://www.google.com/maps/search/?api=1&query=SKM+Illam+95%2F64+Ramangalam+Rd+R.S.+Puram+Coimbatore+Tamil+Nadu+641002',
   instagramHandle: '@oxygen_films_',
   instagramUrl: 'https://www.instagram.com/oxygen_films_',
-  whatsappNumber: (import.meta.env.VITE_OWNER_WHATSAPP_NUMBER || '').replace(/[^\d]/g, ''),
+  email: 'Oxygenfilms93@gmail.com',
+  emailHref: 'mailto:Oxygenfilms93@gmail.com',
+  whatsappDisplay: '+91 97503 82024',
+  whatsappNumber: (import.meta.env.VITE_OWNER_WHATSAPP_NUMBER || '919750382024').replace(/[^\d]/g, ''),
   heroHeadline: 'Some days deserve to live forever.',
   heroSubheadline: 'Wedding photography & cinema films from Coimbatore — quiet light and honest stories.',
 };

@@ -1,20 +1,35 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { WEDDING_COLLECTIONS } from './data/driveManifest';
 import type { AppRoute } from './data/seoConfig';
 import { applyRouteSeo } from './utils/seo';
-import { AboutSection } from './components/AboutSection';
-import { CollectionGalleryView } from './components/CollectionGalleryView';
-import { CollectionsSection } from './components/CollectionsSection';
-import { EnquirySection } from './components/EnquirySection';
-import { FilmsSection } from './components/FilmsSection';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { HomeFeaturedSections } from './components/HomeFeaturedSections';
 import { IntroCurtain } from './components/IntroCurtain';
 import { Navbar } from './components/Navbar';
-import { NotFoundPage } from './components/NotFoundPage';
 import { PrivacyCookieBanner } from './components/PrivacyCookieBanner';
+
+const CollectionsSection = lazy(() =>
+  import('./components/CollectionsSection').then((m) => ({ default: m.CollectionsSection }))
+);
+const CollectionGalleryView = lazy(() =>
+  import('./components/CollectionGalleryView').then((m) => ({
+    default: m.CollectionGalleryView,
+  }))
+);
+const FilmsSection = lazy(() =>
+  import('./components/FilmsSection').then((m) => ({ default: m.FilmsSection }))
+);
+const AboutSection = lazy(() =>
+  import('./components/AboutSection').then((m) => ({ default: m.AboutSection }))
+);
+const EnquirySection = lazy(() =>
+  import('./components/EnquirySection').then((m) => ({ default: m.EnquirySection }))
+);
+const NotFoundPage = lazy(() =>
+  import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 const findCollectionBySlug = (rawSlug: string) => {
   const normalized = rawSlug.toLowerCase();
@@ -79,20 +94,8 @@ const parseRoute = (): AppRoute => {
   return { kind: 'not-found' };
 };
 
-const readPhotoIndexFromUrl = (): number | null => {
-  if (typeof window === 'undefined') return null;
-  const raw = new URLSearchParams(window.location.search).get('photo');
-  if (!raw) return null;
-  const parsed = Number.parseInt(raw, 10);
-  if (!Number.isFinite(parsed) || parsed < 1) return null;
-  return parsed - 1;
-};
-
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() => parseRoute());
-  const [requestedPhotoIndex, setRequestedPhotoIndex] = useState<number | null>(() =>
-    readPhotoIndexFromUrl()
-  );
   const [introReady, setIntroReady] = useState(false);
   const [cookieModalOpen, setCookieModalOpen] = useState(false);
 
@@ -104,33 +107,19 @@ export function App() {
     ) {
       window.history.pushState(null, '', cleanTarget);
     }
-    setRequestedPhotoIndex(readPhotoIndexFromUrl());
     setRoute(parseRoute());
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const openCollection = useCallback(
     (collectionId: string) => {
-      setRequestedPhotoIndex(null);
       navigate(`/collections/${collectionId}`);
     },
     [navigate]
   );
 
-  const openCollectionPhoto = useCallback(
-    (collectionId: string, photoIndex: number) => {
-      const target = `/collections/${collectionId}?photo=${photoIndex + 1}`;
-      window.history.pushState(null, '', target);
-      setRequestedPhotoIndex(photoIndex);
-      setRoute(parseRoute());
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    },
-    []
-  );
-
   useEffect(() => {
     const onPopState = () => {
-      setRequestedPhotoIndex(readPhotoIndexFromUrl());
       setRoute(parseRoute());
     };
     window.addEventListener('popstate', onPopState);
@@ -172,56 +161,63 @@ export function App() {
         />
 
         <main>
-          {route.kind === 'home' && (
-            <>
-              <Hero
-                introReady={introReady}
-                onNavigate={navigate}
-                onScrollNext={() =>
-                  document
-                    .getElementById('featured-collections')
-                    ?.scrollIntoView({ behavior: 'smooth' })
-                }
+          <Suspense
+            fallback={
+              <div
+                className={`min-h-[75vh] w-full ${
+                  onLightSurface ? 'bg-[#F1F0EA]' : 'bg-[#111315]'
+                }`}
               />
-              <HomeFeaturedSections
-                onNavigate={navigate}
+            }
+          >
+            {route.kind === 'home' && (
+              <>
+                <Hero
+                  introReady={introReady}
+                  onNavigate={navigate}
+                  onScrollNext={() =>
+                    document
+                      .getElementById('featured-collections')
+                      ?.scrollIntoView({ behavior: 'smooth' })
+                  }
+                />
+                <HomeFeaturedSections
+                  onNavigate={navigate}
+                  onOpenCollection={openCollection}
+                />
+                <AboutSection mode="preview" onNavigate={navigate} />
+                <EnquirySection mode="section" onNavigate={navigate} />
+              </>
+            )}
+
+            {route.kind === 'collections' && (
+              <CollectionsSection
                 onOpenCollection={openCollection}
-                onOpenPhoto={openCollectionPhoto}
+                onNavigate={navigate}
               />
-              <AboutSection mode="preview" onNavigate={navigate} />
-              <EnquirySection mode="section" onNavigate={navigate} />
-            </>
-          )}
+            )}
 
-          {route.kind === 'collections' && (
-            <CollectionsSection
-              onOpenCollection={openCollection}
-              onOpenPhoto={openCollectionPhoto}
-              onNavigate={navigate}
-            />
-          )}
+            {route.kind === 'collection' && (
+              <CollectionGalleryView
+                collection={route.collection}
+                onBack={() => navigate('/collections')}
+                onSwitchCollection={openCollection}
+              />
+            )}
 
-          {route.kind === 'collection' && (
-            <CollectionGalleryView
-              collection={route.collection}
-              initialPhotoIndex={requestedPhotoIndex}
-              onBack={() => navigate('/collections')}
-              onSwitchCollection={openCollection}
-            />
-          )}
+            {route.kind === 'films' && <FilmsSection onNavigate={navigate} />}
 
-          {route.kind === 'films' && <FilmsSection onNavigate={navigate} />}
+            {route.kind === 'about' && <AboutSection mode="page" onNavigate={navigate} />}
 
-          {route.kind === 'about' && <AboutSection mode="page" onNavigate={navigate} />}
+            {route.kind === 'enquiry' && <EnquirySection mode="page" onNavigate={navigate} />}
 
-          {route.kind === 'enquiry' && <EnquirySection mode="page" onNavigate={navigate} />}
-
-          {route.kind === 'not-found' && (
-            <NotFoundPage
-              onReturnHome={() => navigate('/')}
-              onBrowseCollections={() => navigate('/collections')}
-            />
-          )}
+            {route.kind === 'not-found' && (
+              <NotFoundPage
+                onReturnHome={() => navigate('/')}
+                onBrowseCollections={() => navigate('/collections')}
+              />
+            )}
+          </Suspense>
         </main>
 
         <Footer

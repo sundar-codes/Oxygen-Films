@@ -15,6 +15,10 @@ const FULL_ADDRESS = 'SKM Illam, 95/64, Ramangalam Rd, R.S. Puram, Coimbatore, T
 const MAPS_URL =
   'https://www.google.com/maps/search/?api=1&query=SKM+Illam+95%2F64+Ramangalam+Rd+R.S.+Puram+Coimbatore+Tamil+Nadu+641002';
 const INSTAGRAM_URL = 'https://www.instagram.com/oxygen_films_';
+const STUDIO_EMAIL = 'Oxygenfilms93@gmail.com';
+const STUDIO_TELEPHONE = '+91-97503-82024';
+const WHATSAPP_DISPLAY = '+91 97503 82024';
+const WHATSAPP_URL = 'https://wa.me/919750382024';
 const DEFAULT_IMAGE = `${SITE_URL}/media/collections/home-page/03-03.webp`;
 
 // Extract collections and films directly from driveManifest.ts without extra build deps
@@ -64,6 +68,8 @@ const localBusinessSchema = {
     { '@type': 'Country', name: 'India' },
   ],
   hasMap: MAPS_URL,
+  email: STUDIO_EMAIL,
+  telephone: STUDIO_TELEPHONE,
   sameAs: [INSTAGRAM_URL],
   knowsAbout: [
     'Wedding Photography in Coimbatore',
@@ -85,6 +91,8 @@ const organizationSchema = {
   url: SITE_URL,
   logo: absUrl('/favicon.svg'),
   founder: { '@type': 'Person', name: OWNER },
+  email: STUDIO_EMAIL,
+  telephone: STUDIO_TELEPHONE,
   sameAs: [INSTAGRAM_URL],
 };
 
@@ -234,6 +242,8 @@ const routes = [
       <main>
         <h1>Oxygen Films, directed by ${OWNER}</h1>
         <p>Located at ${esc(FULL_ADDRESS)}. Wedding photography, cinematography, and documentary wedding storytelling.</p>
+        <a href="mailto:${STUDIO_EMAIL}">${STUDIO_EMAIL}</a>
+        <a href="${WHATSAPP_URL}">${WHATSAPP_DISPLAY}</a>
         <a href="${MAPS_URL}">View Location on Google Maps</a>
         <a href="/enquiry">Enquire With ${OWNER}</a>
       </main>
@@ -263,7 +273,7 @@ const routes = [
     bodyHtml: `
       <main>
         <h1>Let's create something unforgettable.</h1>
-        <p>Enquire with Oxygen Films (${esc(FULL_ADDRESS)}) for Coimbatore and destination wedding photography or cinema.</p>
+        <p>Enquire with Oxygen Films (${esc(FULL_ADDRESS)}) — ${STUDIO_EMAIL} · ${WHATSAPP_DISPLAY}.</p>
       </main>
     `,
   },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, Instagram, ShieldCheck } from 'lucide-react';
+import { ArrowUp, Instagram, Mail, MessageCircle, ShieldCheck } from 'lucide-react';
 import { STUDIO_INFO } from '../data/oxygenData';
 import { OxygenLogo } from './OxygenLogo';
 
@@ -17,7 +17,7 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="mx-auto max-w-[1380px] px-5 py-10 sm:px-8 sm:py-12 lg:px-10">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
           <div className="flex flex-col items-start gap-2.5">
-            <OxygenLogo tone="ivory" showTagline className="h-9 w-auto sm:h-10" />
+            <OxygenLogo showTagline className="h-9 w-auto sm:h-10" />
             <a
               href={STUDIO_INFO.mapsUrl}
               target="_blank"
@@ -26,6 +26,24 @@ export const Footer: React.FC<FooterProps> = ({
             >
               {STUDIO_INFO.fullAddress}
             </a>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-sans text-xs text-[#D7D5CC]">
+              <a
+                href={STUDIO_INFO.emailHref}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#858E7C]"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.6} />
+                <span>{STUDIO_INFO.email}</span>
+              </a>
+              <a
+                href={`https://wa.me/${STUDIO_INFO.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#858E7C]"
+              >
+                <MessageCircle className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.6} />
+                <span>{STUDIO_INFO.whatsappDisplay}</span>
+              </a>
+            </div>
           </div>
 
           <nav

@@ -32,6 +32,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [imgError, setImgError] = useState(false);
+  const [highResLoaded, setHighResLoaded] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
 
   const touchStartX = useRef<number | null>(null);
@@ -77,8 +78,25 @@ export const Lightbox: React.FC<LightboxProps> = ({
     setScale(1);
     setPan({ x: 0, y: 0 });
     setImgError(false);
+    setHighResLoaded(false);
     setRetryCount(0);
   }, [activeIndex]);
+
+  // Preload only immediate next and previous high-resolution frames while Lightbox is open
+  useEffect(() => {
+    if (!isOpen || activeIndex === null || photos.length <= 1) return;
+    const neighborIndices = [
+      (activeIndex + 1) % photos.length,
+      (activeIndex - 1 + photos.length) % photos.length,
+    ];
+    for (const idx of neighborIndices) {
+      const target = photos[idx];
+      if (target) {
+        const preloader = new Image();
+        preloader.src = target.src;
+      }
+    }
+  }, [isOpen, activeIndex, photos]);
 
   useEffect(() => {
     if (!isOpen || activeIndex === null) return;
@@ -316,21 +334,41 @@ export const Lightbox: React.FC<LightboxProps> = ({
                       zoomed ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
                     }`}
                   >
-                    <img
-                      src={current.src}
-                      alt={`${collectionLabel} photograph by Oxygen Films Coimbatore — full resolution frame ${activeIndex + 1}`}
-                      draggable={false}
-                      onContextMenu={(e) => e.preventDefault()}
-                      onError={() => setImgError(true)}
-                      style={{
-                        transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
-                        transition:
-                          mouseDragging.current.active || pinchState.current.active
-                            ? 'none'
-                            : 'transform 0.25s ease-out',
-                      }}
-                      className="max-h-[68vh] w-auto max-w-full rounded-xl object-contain shadow-[0_30px_80px_rgba(0,0,0,0.65)] select-none"
-                    />
+                    <div className="relative flex items-center justify-center">
+                      {!highResLoaded && (
+                        <img
+                          src={current.thumbSrc}
+                          alt=""
+                          aria-hidden="true"
+                          draggable={false}
+                          style={{
+                            transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
+                          }}
+                          className="max-h-[68vh] w-auto max-w-full rounded-xl object-contain opacity-65 blur-[2px] select-none"
+                        />
+                      )}
+                      <img
+                        src={current.src}
+                        alt={`${collectionLabel} photograph by Oxygen Films Coimbatore — full resolution frame ${activeIndex + 1}`}
+                        draggable={false}
+                        decoding="async"
+                        onContextMenu={(e) => e.preventDefault()}
+                        onLoad={() => setHighResLoaded(true)}
+                        onError={() => setImgError(true)}
+                        style={{
+                          transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
+                          transition:
+                            mouseDragging.current.active || pinchState.current.active
+                              ? 'none'
+                              : 'transform 0.25s ease-out, opacity 0.22s ease-out',
+                        }}
+                        className={`${
+                          highResLoaded
+                            ? 'relative opacity-100'
+                            : 'pointer-events-none absolute inset-0 m-auto opacity-0'
+                        } max-h-[68vh] w-auto max-w-full rounded-xl object-contain shadow-[0_30px_80px_rgba(0,0,0,0.65)] select-none`}
+                      />
+                    </div>
                   </div>
                 )}
 

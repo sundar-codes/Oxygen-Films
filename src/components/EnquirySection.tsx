@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Instagram,
   Loader2,
+  Mail,
   MapPin,
   MessageCircle,
   Send,
@@ -200,12 +201,12 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
             <a
               href={STUDIO_INFO.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.1em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
+              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.08em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
             >
               <MapPin className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.7} />
               <span>R.S. Puram, Coimbatore</span>
@@ -216,10 +217,28 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               href={STUDIO_INFO.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.1em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
+              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.08em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
             >
               <Instagram className="h-3.5 w-3.5" strokeWidth={1.7} />
               <span>{STUDIO_INFO.instagramHandle}</span>
+            </a>
+
+            <a
+              href={STUDIO_INFO.emailHref}
+              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.05em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
+            >
+              <Mail className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.7} />
+              <span>{STUDIO_INFO.email}</span>
+            </a>
+
+            <a
+              href={`https://wa.me/${STUDIO_INFO.whatsappNumber}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.06em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
+            >
+              <MessageCircle className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.7} />
+              <span>{STUDIO_INFO.whatsappDisplay}</span>
             </a>
           </div>
         </div>

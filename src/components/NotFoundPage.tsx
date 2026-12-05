@@ -18,7 +18,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
     >
       <div className="relative z-10 mx-auto max-w-xl text-center">
         <div className="mx-auto mb-7 inline-flex items-center justify-center opacity-90">
-          <OxygenLogo tone="ivory" showTagline={false} className="h-9 w-auto" />
+          <OxygenLogo showTagline={false} className="h-9 w-auto" />
         </div>
 
         <p className="font-sans text-[11px] tracking-[0.26em] text-[#858E7C] uppercase">

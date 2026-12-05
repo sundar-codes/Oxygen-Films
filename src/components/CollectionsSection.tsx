@@ -6,16 +6,13 @@ import { CollectionFolderCard } from './CollectionFolderCard';
 
 interface CollectionsSectionProps {
   onOpenCollection: (collectionId: string) => void;
-  onOpenPhoto?: (collectionId: string, photoIndex: number) => void;
   onNavigate?: (path: string) => void;
 }
 
 export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
   onOpenCollection,
-  onOpenPhoto,
   onNavigate,
 }) => {
-  // Derive categories dynamically strictly from verified Drive folder dataset
   const categoryOptions = useMemo(() => {
     const counts = new Map<string, number>();
     for (const c of WEDDING_COLLECTIONS) {
@@ -54,7 +51,6 @@ export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
           </a>
         )}
 
-        {/* Editorial Gallery Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-[#D7D5CC] pb-7 lg:flex-row lg:items-end">
           <div>
             <p className="font-sans text-[11px] tracking-[0.24em] text-[#777872] uppercase">
@@ -68,11 +64,11 @@ export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
 
           <p className="max-w-md font-sans text-sm leading-relaxed font-light text-[#777872]">
             Every celebration photographed by Oxygen Films in Coimbatore is preserved in its own
-            unedited folder album. Select any folder to explore the complete story.
+            dedicated exhibition collection. Select any collection to browse all photographs.
           </p>
         </div>
 
-        {/* Minimal Editorial Text Category Index — single-row scrollable on mobile, zero scrollbar clutter */}
+        {/* Clean Minimal Editorial Category Index */}
         <div
           className="no-scrollbar mt-6 flex items-center gap-6 overflow-x-auto border-b border-[#D7D5CC]/70 pb-0.5 whitespace-nowrap sm:gap-8"
           role="tablist"
@@ -112,15 +108,15 @@ export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
           })}
         </div>
 
-        {/* Exact 2-column mobile grid & 3–4 column desktop grid */}
+        {/* 2 columns on mobile, 3-4 columns on desktop */}
         <div className="mt-7 grid grid-cols-2 items-start gap-x-3.5 gap-y-5 sm:mt-9 sm:gap-6 md:grid-cols-3 lg:grid-cols-4 lg:gap-7">
           {visibleCollections.map((collection, idx) => (
             <CollectionFolderCard
               key={collection.id}
               collection={collection}
               cardIndex={idx}
+              eager={idx < 4}
               onOpen={onOpenCollection}
-              onOpenPhoto={onOpenPhoto}
             />
           ))}
         </div>

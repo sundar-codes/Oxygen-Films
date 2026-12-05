@@ -1,28 +1,24 @@
 import React, { useId } from 'react';
 
 interface OxygenLogoProps {
-  tone?: 'ivory' | 'charcoal' | 'midnight' | 'sage';
   showTagline?: boolean;
   showFilmstrip?: boolean;
   className?: string;
 }
 
 /**
- * Clean vector recreation of the updated OXYGEN brand mark:
+ * Official locked white OXYGEN Films brand mark (#FFFFFF):
  * - 6-solid-blade curved shutter aperture "O"
- * - High-contrast editorial serif "XYGEN"
+ * - Editorial serif "XYGEN" wordmark
  * - "WEDDINGS - FILMS - STORIES" tagline
  */
 export const OxygenLogo: React.FC<OxygenLogoProps> = ({
-  tone = 'ivory',
   showTagline = true,
   showFilmstrip = false,
   className = '',
 }) => {
   const maskId = useId();
-  const ink =
-    tone === 'ivory' ? '#F1F0EA' : tone === 'sage' ? '#858E7C' : '#111315';
-  const taglineOpacity = tone === 'midnight' || tone === 'charcoal' ? 0.85 : 0.88;
+  const ink = '#FFFFFF';
 
   // Center (22, 22), outer radius 20, inner hexagon radius 9.8 rotated 14deg
   const cx = 22;
@@ -34,7 +30,6 @@ export const OxygenLogo: React.FC<OxygenLogoProps> = ({
     return [cx + rInner * Math.cos(a), cy + rInner * Math.sin(a)] as const;
   });
 
-  // Each slit extends a hexagon edge forward beyond the outer circle (extension = 30px)
   const slits = verts.map((v, k) => {
     const next = verts[(k + 1) % 6];
     const dx = next[0] - v[0];
@@ -81,10 +76,8 @@ export const OxygenLogo: React.FC<OxygenLogoProps> = ({
         </mask>
       </defs>
 
-      {/* 6-blade aperture "O" */}
       <rect x="0" y="0" width="46" height="46" fill={ink} mask={`url(#${maskId})`} />
 
-      {/* Editorial serif XYGEN wordmark */}
       <text
         x="48"
         y="37"
@@ -97,14 +90,13 @@ export const OxygenLogo: React.FC<OxygenLogoProps> = ({
         XYGEN
       </text>
 
-      {/* Sub-tagline matching exact hyphens */}
       {showTagline && (
         <text
           x="136"
           y="54"
           textAnchor="middle"
           fill={ink}
-          fillOpacity={taglineOpacity}
+          fillOpacity={0.9}
           fontFamily="'Libre Baskerville', 'Cormorant Garamond', Georgia, serif"
           fontSize="8.6"
           fontWeight="400"
@@ -114,7 +106,6 @@ export const OxygenLogo: React.FC<OxygenLogoProps> = ({
         </text>
       )}
 
-      {/* Optional delicate 35mm filmstrip ribbon motif for crest / intro / footer */}
       {showFilmstrip && (
         <g stroke={ink} strokeOpacity="0.65" strokeWidth="1" fill="none" strokeLinecap="round">
           <path d="M 88 68 C 110 78, 152 72, 174 64" />

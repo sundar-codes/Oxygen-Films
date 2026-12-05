@@ -6,49 +6,36 @@ import { Lightbox } from './Lightbox';
 
 interface CollectionGalleryViewProps {
   collection: WeddingCollection;
-  initialPhotoIndex?: number | null;
   onBack: () => void;
   onSwitchCollection: (collectionId: string) => void;
 }
 
 export const CollectionGalleryView: React.FC<CollectionGalleryViewProps> = ({
   collection,
-  initialPhotoIndex = null,
   onBack,
   onSwitchCollection,
 }) => {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(() => {
-    if (
-      typeof initialPhotoIndex === 'number' &&
-      initialPhotoIndex >= 0 &&
-      initialPhotoIndex < collection.photos.length
-    ) {
-      return initialPhotoIndex;
-    }
-    return null;
-  });
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
+  const [loadedPhotos, setLoadedPhotos] = useState<Record<string, boolean>>({});
   const [retryTokens, setRetryTokens] = useState<Record<string, number>>({});
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-    if (
-      typeof initialPhotoIndex === 'number' &&
-      initialPhotoIndex >= 0 &&
-      initialPhotoIndex < collection.photos.length
-    ) {
-      setLightboxIndex(initialPhotoIndex);
-    } else {
-      setLightboxIndex(null);
-    }
-  }, [collection.id, collection.photos.length, initialPhotoIndex]);
+    setLightboxIndex(null);
+  }, [collection.id]);
 
   const markFailed = (photoId: string) => {
     setFailedPhotos((prev) => ({ ...prev, [photoId]: true }));
   };
 
+  const markLoaded = (photoId: string) => {
+    setLoadedPhotos((prev) => ({ ...prev, [photoId]: true }));
+  };
+
   const retryPhoto = (photoId: string) => {
     setFailedPhotos((prev) => ({ ...prev, [photoId]: false }));
+    setLoadedPhotos((prev) => ({ ...prev, [photoId]: false }));
     setRetryTokens((prev) => ({ ...prev, [photoId]: (prev[photoId] ?? 0) + 1 }));
   };
 
@@ -142,10 +129,11 @@ export const CollectionGalleryView: React.FC<CollectionGalleryViewProps> = ({
             </p>
           </div>
         ) : (
-          /* Natural-Aspect Masonry Gallery — zero cropping, exact natural proportions */
+          /* Natural-Aspect Masonry Gallery — optimized 720w thumbnails on grid, full-res in Lightbox */
           <div className="mt-8 columns-1 gap-4 space-y-4 sm:columns-2 sm:gap-6 sm:space-y-6 lg:columns-3">
             {collection.photos.map((photo, idx) => {
               const hasError = Boolean(failedPhotos[photo.id]);
+              const isLoaded = Boolean(loadedPhotos[photo.id]);
               const retryKey = retryTokens[photo.id] ?? 0;
 
               return (
@@ -184,21 +172,26 @@ export const CollectionGalleryView: React.FC<CollectionGalleryViewProps> = ({
                     >
                       <div
                         style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
-                        className="relative w-full overflow-hidden"
+                        className="relative w-full overflow-hidden bg-[#DFDDD4]"
                       >
+                        {!isLoaded && (
+                          <div className="absolute inset-0 animate-pulse bg-[#D7D5CC]/75" />
+                        )}
                         <img
                           key={`${photo.id}-${retryKey}`}
                           src={photo.thumbSrc}
-                          srcSet={`${photo.thumbSrc} 720w, ${photo.src} 1680w`}
-                          sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 31vw"
                           width={photo.width}
                           height={photo.height}
                           alt={`${collection.displayTitle} photography by Oxygen Films Coimbatore — frame ${idx + 1}`}
-                          loading={idx < 3 ? 'eager' : 'lazy'}
+                          loading={idx < 4 ? 'eager' : 'lazy'}
+                          decoding="async"
                           draggable={false}
                           onContextMenu={(e) => e.preventDefault()}
+                          onLoad={() => markLoaded(photo.id)}
                           onError={() => markFailed(photo.id)}
-                          className="block h-auto w-full select-none transition-transform duration-600 ease-out group-hover:scale-[1.02]"
+                          className={`block h-auto w-full select-none transition-all duration-500 ease-out group-hover:scale-[1.02] ${
+                            isLoaded ? 'opacity-100' : 'opacity-0'
+                          }`}
                         />
 
                         <div className="pointer-events-none absolute inset-0 bg-[#111315]/12 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -237,12 +230,7 @@ export const CollectionGalleryView: React.FC<CollectionGalleryViewProps> = ({
         photos={collection.photos}
         collectionLabel={collection.folderName}
         activeIndex={lightboxIndex}
-        onClose={() => {
-          setLightboxIndex(null);
-          if (typeof window !== 'undefined' && window.location.search.includes('photo=')) {
-            window.history.replaceState(null, '', `/collections/${collection.id}`);
-          }
-        }}
+        onClose={() => setLightboxIndex(null)}
         onSelect={(idx) => setLightboxIndex(idx)}
       />
     </section>

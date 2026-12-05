@@ -52,6 +52,8 @@ const localBusinessSchema = () => ({
     { '@type': 'Country', name: 'India' },
   ],
   hasMap: STUDIO_INFO.mapsUrl,
+  email: STUDIO_INFO.email,
+  telephone: '+91-97503-82024',
   sameAs: [STUDIO_INFO.instagramUrl],
   knowsAbout: [
     'Wedding Photography in Coimbatore',
@@ -76,6 +78,8 @@ const organizationSchema = () => ({
     '@type': 'Person',
     name: STUDIO_INFO.owner,
   },
+  email: STUDIO_INFO.email,
+  telephone: '+91-97503-82024',
   sameAs: [STUDIO_INFO.instagramUrl],
 });
 
@@ -205,7 +209,7 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
                   name: film.title,
                   description: `${film.category} filmed by Oxygen Films in Coimbatore.`,
                   thumbnailUrl: absoluteUrl(film.poster),
-                  embedUrl: film.embedUrl,
+                  contentUrl: absoluteUrl(`/api/video?id=${encodeURIComponent(film.id)}`),
                 },
               })),
             },

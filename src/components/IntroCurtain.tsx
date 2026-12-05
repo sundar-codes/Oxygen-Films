@@ -117,7 +117,6 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
             className="absolute z-10 px-6"
           >
             <OxygenLogo
-              tone="ivory"
               showTagline
               showFilmstrip
               className="h-24 w-auto sm:h-28"
