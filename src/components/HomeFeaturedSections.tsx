@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { ArrowUpRight, Play } from 'lucide-react';
+import { ArrowUpRight, Film, Play } from 'lucide-react';
 import {
   DRIVE_FILMS,
   DRIVE_STATS,
@@ -24,6 +24,7 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
 }) => {
   const [activeFilm, setActiveFilm] = useState<DriveFilm | null>(null);
   const [featuredPosterLoaded, setFeaturedPosterLoaded] = useState(false);
+  const [featuredPosterFailed, setFeaturedPosterFailed] = useState(false);
 
   const featuredCollection = WEDDING_COLLECTIONS[0];
   const featuredFilm = DRIVE_FILMS[1] ?? DRIVE_FILMS[0];
@@ -119,23 +120,31 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
                   className="group block w-full overflow-hidden rounded-2xl border border-[#D7D5CC]/18 bg-[#181A1D] p-3 text-left shadow-[0_26px_64px_-24px_rgba(0,0,0,0.75)] transition-all duration-300 hover:border-[#858E7C]/65 sm:rounded-3xl sm:p-4"
                 >
                   <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#1E2125] sm:rounded-2xl">
-                    {!featuredPosterLoaded && (
+                    {!featuredPosterLoaded && !featuredPosterFailed && (
                       <div className="absolute inset-0 animate-pulse bg-[#25282D]" />
                     )}
-                    <img
-                      src={featuredFilm.poster}
-                      alt={`${featuredFilm.title} — ${featuredFilm.category} by Oxygen Films Coimbatore`}
-                      width={featuredFilm.width}
-                      height={featuredFilm.height}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                      onContextMenu={(e) => e.preventDefault()}
-                      onLoad={() => setFeaturedPosterLoaded(true)}
-                      className={`h-full w-full select-none object-cover transition-all duration-700 group-hover:scale-[1.03] ${
-                        featuredPosterLoaded ? 'opacity-100' : 'opacity-0'
-                      }`}
-                    />
+                    {featuredPosterFailed ? (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#141619] text-[#777872]">
+                        <Film className="h-6 w-6 text-[#858E7C]" strokeWidth={1.4} />
+                      </div>
+                    ) : (
+                      <img
+                        src={featuredFilm.poster}
+                        alt={`${featuredFilm.title} — ${featuredFilm.category} by Oxygen Films Coimbatore`}
+                        width={featuredFilm.width}
+                        height={featuredFilm.height}
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        onDragStart={(e) => e.preventDefault()}
+                        onContextMenu={(e) => e.preventDefault()}
+                        onLoad={() => setFeaturedPosterLoaded(true)}
+                        onError={() => setFeaturedPosterFailed(true)}
+                        className={`protected-media h-full w-full object-contain transition-all duration-700 group-hover:scale-[1.03] ${
+                          featuredPosterLoaded ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                    )}
 
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111315]/80 via-[#111315]/15 to-transparent" />
 

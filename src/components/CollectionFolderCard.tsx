@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ImageOff } from 'lucide-react';
 import type { WeddingCollection } from '../data/driveManifest';
 
 interface CollectionFolderCardProps {
@@ -18,6 +18,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
   eager = false,
 }) => {
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const coverIndex =
     collection.initialCoverIndex < collection.photos.length
@@ -38,19 +39,22 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
         className="block w-full overflow-hidden rounded-2xl border border-[#111315]/10 bg-[#181A1D] p-2.5 text-left shadow-[0_18px_38px_-18px_rgba(17,19,21,0.28)] transition-all duration-300 hover:-translate-y-1 hover:border-[#858E7C]/60 hover:shadow-[0_26px_50px_-16px_rgba(17,19,21,0.36)] sm:rounded-3xl sm:p-4"
       >
         {/* Curated Uncropped Photograph Preview */}
-        <div
-          className={`relative w-full overflow-hidden rounded-xl border border-[#D7D5CC]/14 bg-[#111315] sm:rounded-2xl ${
-            isFeatured ? 'aspect-[4/5]' : 'aspect-[4/5]'
-          }`}
-        >
-          {!loaded && (
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-[#D7D5CC]/14 bg-[#111315] sm:rounded-2xl">
+          {!loaded && !failed && (
             <div
               aria-hidden="true"
               className="absolute inset-0 animate-pulse bg-[#202327]"
             />
           )}
 
-          {coverPhoto && (
+          {failed || !coverPhoto ? (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#141619] px-4 text-center text-[#777872]">
+              <ImageOff className="h-5 w-5 text-[#858E7C]" strokeWidth={1.4} />
+              <span className="font-sans text-[10px] tracking-[0.16em] uppercase">
+                {collection.displayTitle}
+              </span>
+            </div>
+          ) : (
             <img
               src={isFeatured ? coverPhoto.src : coverPhoto.thumbSrc}
               srcSet={
@@ -63,9 +67,11 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
               loading={eager || isFeatured || cardIndex < 4 ? 'eager' : 'lazy'}
               decoding="async"
               draggable={false}
+              onDragStart={(e) => e.preventDefault()}
               onLoad={() => setLoaded(true)}
+              onError={() => setFailed(true)}
               onContextMenu={(e) => e.preventDefault()}
-              className={`h-full w-full select-none object-contain p-1 transition-all duration-500 group-hover:scale-[1.02] sm:p-1.5 ${
+              className={`protected-media h-full w-full object-contain p-1 transition-all duration-500 group-hover:scale-[1.02] sm:p-1.5 ${
                 loaded ? 'opacity-100' : 'opacity-0'
               }`}
             />

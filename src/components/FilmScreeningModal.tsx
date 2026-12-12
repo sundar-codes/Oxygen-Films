@@ -10,52 +10,62 @@ interface FilmScreeningModalProps {
 
 export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, onClose }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const [streamKey, setStreamKey] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasFrame, setHasFrame] = useState(false);
-  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [isReady, setIsReady] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
   const [streamError, setStreamError] = useState(false);
   const [naturalRatio, setNaturalRatio] = useState<number | null>(null);
 
   useEffect(() => {
     if (!film) return;
     setStreamKey(0);
-    setIsPlaying(false);
-    setHasFrame(false);
-    setAutoplayBlocked(false);
+    setHasStarted(false);
+    setIsReady(false);
+    setIsBuffering(false);
     setStreamError(false);
     setNaturalRatio(null);
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+      }
     };
+    const onVisibility = () => {
+      if (document.hidden && videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+      }
+    };
+
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       if (videoRef.current) {
         videoRef.current.pause();
       }
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [film, onClose]);
 
+  // Pause automatically if the video player container leaves the visible viewport
   useEffect(() => {
-    if (!film) return;
-    const el = videoRef.current;
-    if (!el) return;
-
-    const tryStart = async () => {
-      try {
-        await el.play();
-        setAutoplayBlocked(false);
-      } catch (err) {
-        if ((err as DOMException)?.name === 'NotAllowedError') {
-          setAutoplayBlocked(true);
+    const stageEl = stageRef.current;
+    if (!film || !stageEl || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry && !entry.isIntersecting && videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
         }
-      }
-    };
-    void tryStart();
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(stageEl);
+    return () => observer.disconnect();
   }, [film, streamKey]);
 
   const fallbackRatio = film && film.height > 0 ? film.width / film.height : 16 / 9;
@@ -63,21 +73,31 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
   const isPortrait = effectiveRatio < 0.92;
   const streamSrc = film ? `/api/video?id=${encodeURIComponent(film.id)}` : '';
 
-  const handleManualPlay = () => {
-    setAutoplayBlocked(false);
+  const pauseOtherVideos = () => {
+    const currentEl = videoRef.current;
+    document.querySelectorAll('video').forEach((v) => {
+      if (v !== currentEl && !v.paused) {
+        v.pause();
+      }
+    });
+  };
+
+  const handleStartPlayback = () => {
+    setHasStarted(true);
     setStreamError(false);
+    pauseOtherVideos();
     const el = videoRef.current;
     if (!el) return;
     void el.play().catch(() => {
-      setAutoplayBlocked(true);
+      setIsBuffering(false);
     });
   };
 
   const handleRetryStream = () => {
     setStreamError(false);
-    setHasFrame(false);
-    setIsPlaying(false);
-    setAutoplayBlocked(false);
+    setIsReady(false);
+    setIsBuffering(false);
+    setHasStarted(false);
     setStreamKey((k) => k + 1);
   };
 
@@ -88,7 +108,7 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
           key="film-player-modal"
           role="dialog"
           aria-modal="true"
-          aria-label={`Playing ${film.title}`}
+          aria-label={`Screening ${film.title}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -126,14 +146,16 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
               </button>
             </div>
 
-            {/* Responsive Native Video Container */}
-            <div className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0A0B0C]">
+            {/* Responsive Native Video Container (avoids unrequested audio autoplay while preloading opening keyframes) */}
+            <div
+              ref={stageRef}
+              className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0A0B0C]"
+            >
               <video
                 ref={videoRef}
                 key={`${film.id}-${streamKey}`}
                 src={streamSrc}
                 poster={film.poster}
-                autoPlay
                 controls
                 playsInline
                 preload="auto"
@@ -145,43 +167,56 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
                   if (v.videoWidth > 0 && v.videoHeight > 0) {
                     setNaturalRatio(v.videoWidth / v.videoHeight);
                   }
+                  setIsReady(true);
                 }}
-                onLoadedData={() => setHasFrame(true)}
+                onCanPlay={() => {
+                  setIsReady(true);
+                  setIsBuffering(false);
+                }}
+                onWaiting={() => {
+                  if (hasStarted) setIsBuffering(true);
+                }}
                 onPlaying={() => {
-                  setIsPlaying(true);
-                  setHasFrame(true);
-                  setAutoplayBlocked(false);
+                  pauseOtherVideos();
+                  setHasStarted(true);
+                  setIsReady(true);
+                  setIsBuffering(false);
+                  setStreamError(false);
                 }}
-                onPause={() => setIsPlaying(false)}
+                onPlay={() => {
+                  pauseOtherVideos();
+                  setHasStarted(true);
+                }}
                 onError={() => {
                   setStreamError(true);
-                  setIsPlaying(false);
+                  setIsBuffering(false);
+                  setIsReady(true);
                 }}
                 style={{ aspectRatio: String(effectiveRatio) }}
-                className="block h-auto max-h-[calc(92dvh-112px)] w-full object-contain"
+                className="protected-media block h-auto max-h-[calc(92dvh-112px)] w-full object-contain"
               />
 
-              {autoplayBlocked && !isPlaying && !streamError && (
+              {!hasStarted && !streamError && (
                 <button
                   type="button"
-                  onClick={handleManualPlay}
+                  onClick={handleStartPlayback}
                   aria-label={`Play ${film.title}`}
-                  className="group absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#111315]/35 backdrop-blur-[1px] transition-colors hover:bg-[#111315]/20"
+                  className="group absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#111315]/30 transition-colors hover:bg-[#111315]/15"
                 >
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#F1F0EA]/75 bg-[#111315]/80 text-[#F1F0EA] shadow-xl backdrop-blur-sm transition-transform duration-300 group-hover:scale-105 group-hover:bg-[#F1F0EA] group-hover:text-[#111315] sm:h-16 sm:w-16">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#F1F0EA]/80 bg-[#111315]/80 text-[#F1F0EA] shadow-xl backdrop-blur-sm transition-transform duration-300 group-hover:scale-105 group-hover:bg-[#F1F0EA] group-hover:text-[#111315] sm:h-16 sm:w-16">
                     <Play className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6" />
                   </span>
                   <span className="rounded-full border border-[#D7D5CC]/30 bg-[#111315]/85 px-4 py-1 font-sans text-[10px] tracking-[0.2em] text-[#F1F0EA] uppercase">
-                    Tap to Play Film
+                    {isReady ? 'Play Film' : 'Preparing Stream...'}
                   </span>
                 </button>
               )}
 
-              {!hasFrame && !autoplayBlocked && !streamError && (
-                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#111315]/30">
+              {hasStarted && isBuffering && !streamError && (
+                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#111315]/35">
                   <span className="inline-flex items-center gap-2 rounded-full border border-[#D7D5CC]/30 bg-[#111315]/85 px-4 py-1.5 font-sans text-[11px] tracking-[0.16em] text-[#F1F0EA] uppercase backdrop-blur-sm">
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[#858E7C]" />
-                    <span>Starting Film Stream...</span>
+                    <span>Buffering Stream...</span>
                   </span>
                 </div>
               )}

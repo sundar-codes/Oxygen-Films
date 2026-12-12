@@ -71,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <OxygenLogo showTagline className="h-9 w-auto sm:h-10" />
           </a>
 
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary Navigation">
+          <nav className="hidden items-center gap-6 md:flex lg:gap-7" aria-label="Primary Navigation">
             {NAV_ITEMS.map((item) => {
               const active =
                 currentPath === item.path ||
@@ -116,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D7D5CC]/35 bg-[#111315]/55 text-[#FFFFFF] backdrop-blur-sm transition-colors hover:border-[#FFFFFF] lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D7D5CC]/35 bg-[#111315]/55 text-[#FFFFFF] backdrop-blur-sm transition-colors hover:border-[#FFFFFF] md:hidden"
           >
             <Menu className="h-4.5 w-4.5" strokeWidth={1.6} />
           </button>
@@ -134,7 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-50 flex flex-col justify-between bg-[#111315] p-6 text-[#F1F0EA] lg:hidden"
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-[#111315] p-6 text-[#F1F0EA] md:hidden"
           >
             <div className="flex items-center justify-between">
               <OxygenLogo showTagline className="h-9 w-auto" />

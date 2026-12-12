@@ -158,6 +158,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onNavigate }) => {
                           loading={idx < 3 ? 'eager' : 'lazy'}
                           decoding="async"
                           draggable={false}
+                          onDragStart={(e) => e.preventDefault()}
                           onContextMenu={(e) => e.preventDefault()}
                           onLoad={() =>
                             setLoadedPosters((prev) => ({ ...prev, [film.id]: true }))
@@ -165,7 +166,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onNavigate }) => {
                           onError={() =>
                             setFailedPosters((prev) => ({ ...prev, [film.id]: true }))
                           }
-                          className={`h-full w-full select-none object-cover transition-all duration-600 group-hover:scale-[1.04] ${
+                          className={`protected-media h-full w-full object-contain transition-all duration-600 group-hover:scale-[1.03] ${
                             posterLoaded ? 'opacity-100' : 'opacity-0'
                           }`}
                         />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -16,6 +16,7 @@ import { STUDIO_INFO } from '../data/oxygenData';
 import {
   EVENT_TYPES,
   buildWhatsAppEnquiryText,
+  getTodayIstDateString,
   sanitizePhoneDigits,
   validateEnquiry,
   type EnquiryFieldErrors,
@@ -28,12 +29,17 @@ const INITIAL_FORM: EnquiryPayload = {
   phone: '',
   email: '',
   eventType: EVENT_TYPES[0],
+  eventDate: '',
   location: '',
+  message: '',
   website: '',
 };
 
 const FIELD_CLASSES =
   'w-full rounded-xl border bg-[#F1F0EA] px-4 py-3 font-sans text-sm text-[#111315] placeholder:text-[#777872]/80 transition-colors focus:border-[#111315] focus:outline-none';
+
+const buildPayloadSignature = (p: EnquiryPayload) =>
+  `${p.email}|${p.phone}|${p.eventType}|${p.eventDate}|${p.location}|${p.message}`;
 
 interface EnquirySectionProps {
   mode?: 'section' | 'page';
@@ -45,9 +51,11 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
   onNavigate,
 }) => {
   const isPage = mode === 'page';
+  const minDate = useMemo(() => getTodayIstDateString(), []);
   const [form, setForm] = useState<EnquiryPayload>(INITIAL_FORM);
   const [errors, setErrors] = useState<EnquiryFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [lastSubmittedSig, setLastSubmittedSig] = useState<string | null>(null);
   const [submitStatus, setSubmitStatus] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -64,11 +72,12 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
         return next;
       });
     }
-    if (submitStatus?.type === 'error') setSubmitStatus(null);
+    if (submitStatus) setSubmitStatus(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitStatus(null);
 
     const check = validateEnquiry(form);
@@ -77,6 +86,16 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
       setSubmitStatus({
         type: 'error',
         message: 'Please review the highlighted fields before sending your enquiry.',
+      });
+      return;
+    }
+
+    const sig = buildPayloadSignature(check.sanitized);
+    if (lastSubmittedSig === sig) {
+      setSubmitStatus({
+        type: 'error',
+        message:
+          'This exact enquiry was already sent just now. Update any field if you wish to submit again.',
       });
       return;
     }
@@ -104,12 +123,13 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
           type: 'error',
           message:
             payload.error ||
-            'Unable to send your enquiry right now. Please try Enquire via WhatsApp or Instagram DM.',
+            'Unable to send your enquiry right now. Your entered details are preserved — please retry or use Enquire via WhatsApp.',
         });
         return;
       }
 
       setErrors({});
+      setLastSubmittedSig(sig);
       setSubmitStatus({
         type: 'success',
         message:
@@ -117,10 +137,12 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
           'Thank you. Your enquiry has been received and a confirmation email has been sent to your inbox.',
       });
     } catch {
+      const offline = typeof navigator !== 'undefined' && !navigator.onLine;
       setSubmitStatus({
         type: 'error',
-        message:
-          'Network error while sending enquiry. Please check your connection or use Enquire via WhatsApp.',
+        message: offline
+          ? 'You appear to be offline. Your entered details are saved here—reconnect and submit again, or copy details via WhatsApp once online.'
+          : 'Network error while sending enquiry. Your details are preserved — please retry or use Enquire via WhatsApp.',
       });
     } finally {
       setSubmitting(false);
@@ -243,7 +265,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
           </div>
         </div>
 
-        {/* Minimal 5-Field Form */}
+        {/* 7-Field Editorial Enquiry Form */}
         <form
           onSubmit={handleSubmit}
           noValidate
@@ -319,7 +341,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 htmlFor="enquiry-phone"
                 className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
               >
-                Indian Mobile Number (+91) *
+                Phone Number (+91) *
               </label>
               <div className="flex gap-2">
                 <div
@@ -379,8 +401,32 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               )}
             </div>
 
-            {/* 5. Event Location */}
-            <div className="sm:col-span-2">
+            {/* 5. Event Date */}
+            <div>
+              <label
+                htmlFor="enquiry-event-date"
+                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
+              >
+                Event Date *
+              </label>
+              <input
+                id="enquiry-event-date"
+                type="date"
+                required
+                min={minDate}
+                value={form.eventDate}
+                onChange={(e) => updateField('eventDate', e.target.value)}
+                className={`${FIELD_CLASSES} ${
+                  errors.eventDate ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                }`}
+              />
+              {errors.eventDate && (
+                <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.eventDate}</p>
+              )}
+            </div>
+
+            {/* 6. Event Location */}
+            <div>
               <label
                 htmlFor="enquiry-location"
                 className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
@@ -391,7 +437,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 id="enquiry-location"
                 type="text"
                 required
-                placeholder="City or venue in India (e.g. Coimbatore, Chennai, Kochi)"
+                placeholder="City or venue in India (e.g. Coimbatore, Chennai)"
                 value={form.location}
                 onChange={(e) => updateField('location', e.target.value)}
                 className={`${FIELD_CLASSES} ${
@@ -400,6 +446,30 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               />
               {errors.location && (
                 <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.location}</p>
+              )}
+            </div>
+
+            {/* 7. Message */}
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="enquiry-message"
+                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
+              >
+                Message / Event Notes <span className="font-normal text-[#777872]">(Optional)</span>
+              </label>
+              <textarea
+                id="enquiry-message"
+                rows={3}
+                maxLength={1200}
+                placeholder="Share your ceremony schedule, multi-day coverage notes, or questions..."
+                value={form.message}
+                onChange={(e) => updateField('message', e.target.value)}
+                className={`${FIELD_CLASSES} resize-y ${
+                  errors.message ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                }`}
+              />
+              {errors.message && (
+                <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.message}</p>
               )}
             </div>
           </div>
@@ -426,7 +496,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
             <div className="mt-6 rounded-xl border border-[#D7D5CC] bg-[#F1F0EA] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-sans text-xs font-medium tracking-[0.14em] text-[#111315] uppercase">
-                  Studio WhatsApp Number Not Yet Linked — Formatted Message Ready
+                  Formatted WhatsApp Message Ready
                 </p>
                 <button
                   type="button"

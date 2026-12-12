@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowUpRight,
   ExternalLink,
+  ImageOff,
   Instagram,
   Mail,
   MapPin,
@@ -21,6 +22,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   onNavigate,
 }) => {
   const isPage = mode === 'page';
+  const [portraitFailed, setPortraitFailed] = useState(false);
+  const [companionFailed, setCompanionFailed] = useState(false);
 
   return (
     <section
@@ -61,23 +64,34 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   isPage ? 'col-span-8' : 'col-span-12 sm:col-span-9'
                 } overflow-hidden rounded-2xl bg-[#E4E2DA] shadow-[0_18px_36px_-18px_rgba(17,19,21,0.22)]`}
               >
-                <div
-                  style={{ aspectRatio: `${OWNER_PORTRAIT.width} / ${OWNER_PORTRAIT.height}` }}
-                  className="w-full overflow-hidden"
-                >
-                  <img
-                    src={OWNER_PORTRAIT.thumbSrc}
-                    srcSet={`${OWNER_PORTRAIT.thumbSrc} 720w, ${OWNER_PORTRAIT.src} 1680w`}
-                    sizes="(max-width: 1024px) 78vw, 460px"
-                    alt="Nithesh, founder of Oxygen Films wedding studio in Coimbatore"
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    onContextMenu={(e) => e.preventDefault()}
-                    className="block h-auto w-full select-none"
-                  />
+                  <div
+                    style={{ aspectRatio: `${OWNER_PORTRAIT.width} / ${OWNER_PORTRAIT.height}` }}
+                    className="w-full overflow-hidden"
+                  >
+                    {portraitFailed ? (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#DFDDD4] p-6 text-center text-[#777872]">
+                        <ImageOff className="h-6 w-6 text-[#858E7C]" strokeWidth={1.4} />
+                        <span className="font-sans text-[11px] tracking-[0.14em] uppercase">
+                          Nithesh · Oxygen Films
+                        </span>
+                      </div>
+                    ) : (
+                      <img
+                        src={OWNER_PORTRAIT.thumbSrc}
+                        srcSet={`${OWNER_PORTRAIT.thumbSrc} 720w, ${OWNER_PORTRAIT.src} 1680w`}
+                        sizes="(max-width: 1024px) 78vw, 460px"
+                        alt="Nithesh, founder of Oxygen Films wedding studio in Coimbatore"
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        onDragStart={(e) => e.preventDefault()}
+                        onError={() => setPortraitFailed(true)}
+                        onContextMenu={(e) => e.preventDefault()}
+                        className="protected-media block h-auto w-full object-contain"
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
             )}
 
             {isPage && ABOUT_COMPANION_FRAME && (
@@ -89,17 +103,26 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     }}
                     className="w-full overflow-hidden"
                   >
-                    <img
-                      src={ABOUT_COMPANION_FRAME.thumbSrc}
-                      alt="Candid wedding photography moment captured by Oxygen Films in Coimbatore"
-                      loading="lazy"
-                      draggable={false}
-                      onContextMenu={(e) => e.preventDefault()}
-                      className="block h-auto w-full select-none"
-                    />
+                    {companionFailed ? (
+                      <div className="flex h-full w-full items-center justify-center bg-[#DFDDD4] text-[#777872]">
+                        <ImageOff className="h-5 w-5 text-[#858E7C]" strokeWidth={1.4} />
+                      </div>
+                    ) : (
+                      <img
+                        src={ABOUT_COMPANION_FRAME.thumbSrc}
+                        alt="Candid wedding photography moment captured by Oxygen Films in Coimbatore"
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        onDragStart={(e) => e.preventDefault()}
+                        onError={() => setCompanionFailed(true)}
+                        onContextMenu={(e) => e.preventDefault()}
+                        className="protected-media block h-auto w-full object-contain"
+                      />
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
             )}
           </motion.div>
 

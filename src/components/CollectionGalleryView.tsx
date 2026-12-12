@@ -186,10 +186,11 @@ export const CollectionGalleryView: React.FC<CollectionGalleryViewProps> = ({
                           loading={idx < 4 ? 'eager' : 'lazy'}
                           decoding="async"
                           draggable={false}
+                          onDragStart={(e) => e.preventDefault()}
                           onContextMenu={(e) => e.preventDefault()}
                           onLoad={() => markLoaded(photo.id)}
                           onError={() => markFailed(photo.id)}
-                          className={`block h-auto w-full select-none transition-all duration-500 ease-out group-hover:scale-[1.02] ${
+                          className={`protected-media block h-auto w-full object-contain transition-all duration-500 ease-out group-hover:scale-[1.02] ${
                             isLoaded ? 'opacity-100' : 'opacity-0'
                           }`}
                         />

@@ -15,9 +15,13 @@ export const Hero: React.FC<HeroProps> = ({
   onScrollNext,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  const [isLandscapeLayout, setIsLandscapeLayout] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px), (min-width: 768px) and (orientation: landscape)')
+          .matches
+      : false
   );
+  const [failedHeroSrcs, setFailedHeroSrcs] = useState<Record<string, boolean>>({});
   const prefersReducedMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const parallaxY = useTransform(scrollY, [0, 720], ['0%', '8%']);
@@ -25,8 +29,10 @@ export const Hero: React.FC<HeroProps> = ({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setIsDesktop(mq.matches);
+    const mq = window.matchMedia(
+      '(min-width: 1024px), (min-width: 768px) and (orientation: landscape)'
+    );
+    const sync = () => setIsLandscapeLayout(mq.matches);
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
@@ -53,28 +59,34 @@ export const Hero: React.FC<HeroProps> = ({
       id="hero"
       className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#111315] text-[#F1F0EA]"
     >
-      {/* MOBILE & PORTRAIT TABLET (< lg): Immersive edge-to-edge vertical portrait photography */}
-      {!isDesktop && mobileFrame && (
+      {/* PORTRAIT MOBILE & PORTRAIT TABLET: Immersive vertical portrait photography */}
+      {!isLandscapeLayout && mobileFrame && (
         <div className="pointer-events-none absolute inset-0">
-          <AnimatePresence mode="sync">
-            <motion.img
-              key={`mob-${mobileFrame.thumbSrc}`}
-              src={mobileFrame.thumbSrc}
-              srcSet={`${mobileFrame.thumbSrc} 720w, ${mobileFrame.src} 1680w`}
-              sizes="100vw"
-              alt={mobileFrame.alt}
-              draggable={false}
-              onContextMenu={(e) => e.preventDefault()}
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.9, ease: 'easeInOut' }}
-              style={{ objectPosition: mobileFrame.objectPosition }}
-              className="absolute inset-0 h-full w-full select-none object-cover"
-              decoding="async"
-              fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
-            />
-          </AnimatePresence>
+          {!failedHeroSrcs[mobileFrame.thumbSrc] && (
+            <AnimatePresence mode="sync">
+              <motion.img
+                key={`mob-${mobileFrame.thumbSrc}`}
+                src={mobileFrame.thumbSrc}
+                srcSet={`${mobileFrame.thumbSrc} 720w, ${mobileFrame.src} 1680w`}
+                sizes="100vw"
+                alt={mobileFrame.alt}
+                draggable={false}
+                onDragStart={(e) => e.preventDefault()}
+                onContextMenu={(e) => e.preventDefault()}
+                onError={() =>
+                  setFailedHeroSrcs((prev) => ({ ...prev, [mobileFrame.thumbSrc]: true }))
+                }
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.9, ease: 'easeInOut' }}
+                style={{ objectPosition: mobileFrame.objectPosition }}
+                className="protected-media absolute inset-0 h-full w-full object-cover"
+                decoding="async"
+                fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
+              />
+            </AnimatePresence>
+          )}
 
           {/* Top scrim only for clean navbar readability */}
           <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#111315]/55 to-transparent" />
@@ -83,32 +95,38 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
       )}
 
-      {/* DESKTOP (lg+): Balanced widescreen cinematic composition without boxed borders */}
-      {isDesktop && desktopFrame && (
+      {/* LANDSCAPE TABLET, LAPTOP & DESKTOP: Widescreen horizontal composition */}
+      {isLandscapeLayout && desktopFrame && (
         <motion.div
           style={prefersReducedMotion ? undefined : { y: parallaxY }}
           className="pointer-events-none absolute inset-0 scale-105"
         >
-          <AnimatePresence mode="sync">
-            <motion.img
-              key={`desk-${desktopFrame.src}`}
-              src={desktopFrame.src}
-              alt={desktopFrame.alt}
-              draggable={false}
-              onContextMenu={(e) => e.preventDefault()}
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{
-                opacity: { duration: 1.15, ease: 'easeInOut' },
-                scale: { duration: 6.4, ease: 'easeOut' },
-              }}
-              style={{ objectPosition: desktopFrame.objectPosition }}
-              className="absolute inset-0 h-full w-full select-none object-cover"
-              decoding="async"
-              fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
-            />
-          </AnimatePresence>
+          {!failedHeroSrcs[desktopFrame.src] && (
+            <AnimatePresence mode="sync">
+              <motion.img
+                key={`desk-${desktopFrame.src}`}
+                src={desktopFrame.src}
+                alt={desktopFrame.alt}
+                draggable={false}
+                onDragStart={(e) => e.preventDefault()}
+                onContextMenu={(e) => e.preventDefault()}
+                onError={() =>
+                  setFailedHeroSrcs((prev) => ({ ...prev, [desktopFrame.src]: true }))
+                }
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  opacity: { duration: 1.15, ease: 'easeInOut' },
+                  scale: { duration: 6.4, ease: 'easeOut' },
+                }}
+                style={{ objectPosition: desktopFrame.objectPosition }}
+                className="protected-media absolute inset-0 h-full w-full object-cover"
+                decoding="async"
+                fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
+              />
+            </AnimatePresence>
+          )}
 
           <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/88 via-[#111315]/20 to-[#111315]/48" />
           <div

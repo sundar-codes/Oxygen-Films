@@ -8,6 +8,7 @@ export type AppRoute =
   | { kind: 'films' }
   | { kind: 'about' }
   | { kind: 'enquiry' }
+  | { kind: 'server-error' }
   | { kind: 'not-found' };
 
 export interface RouteSeoData {
@@ -209,7 +210,6 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
                   name: film.title,
                   description: `${film.category} filmed by Oxygen Films in Coimbatore.`,
                   thumbnailUrl: absoluteUrl(film.poster),
-                  contentUrl: absoluteUrl(`/api/video?id=${encodeURIComponent(film.id)}`),
                 },
               })),
             },
@@ -261,6 +261,16 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
             url: absoluteUrl('/enquiry'),
           },
         ],
+      };
+
+    case 'server-error':
+      return {
+        title: 'Service Interrupted (500) | Oxygen Films Coimbatore',
+        description: 'A temporary server interruption occurred on Oxygen Films.',
+        canonicalUrl: absoluteUrl('/'),
+        ogImage: DEFAULT_OG_IMAGE,
+        robots: 'noindex, nofollow',
+        jsonLd: [organizationSchema()],
       };
 
     case 'not-found':

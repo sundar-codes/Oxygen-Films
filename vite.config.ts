@@ -2,23 +2,27 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { handleVideoRequest } from './api/_videoHandler.mjs';
+import { handleEnquiryRequest } from './api/_enquiryHandler.mjs';
 
 function localApiPlugin(): Plugin {
+  const mountRoutes = (middlewares: {
+    use: (path: string, handler: (req: any, res: any) => Promise<void>) => void;
+  }) => {
+    middlewares.use('/api/enquiry', async (req, res) => {
+      await handleEnquiryRequest(req, res);
+    });
+    middlewares.use('/api/video', async (req, res) => {
+      await handleVideoRequest(req, res);
+    });
+  };
+
   return {
     name: 'oxygen-local-api',
     configureServer(server) {
-      server.middlewares.use('/api/enquiry', async (req, res) => {
-        const mod = await server.ssrLoadModule('/api/enquiry.ts');
-        await mod.default(req, res);
-      });
-      server.middlewares.use('/api/video', async (req, res) => {
-        await handleVideoRequest(req, res);
-      });
+      mountRoutes(server.middlewares);
     },
     configurePreviewServer(server) {
-      server.middlewares.use('/api/video', async (req, res) => {
-        await handleVideoRequest(req, res);
-      });
+      mountRoutes(server.middlewares);
     },
   };
 }

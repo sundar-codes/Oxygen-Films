@@ -3,11 +3,13 @@ import { MotionConfig } from 'framer-motion';
 import { WEDDING_COLLECTIONS } from './data/driveManifest';
 import type { AppRoute } from './data/seoConfig';
 import { applyRouteSeo } from './utils/seo';
+import { AppErrorBoundary, ServerErrorPage } from './components/ErrorPages';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { HomeFeaturedSections } from './components/HomeFeaturedSections';
 import { IntroCurtain } from './components/IntroCurtain';
 import { Navbar } from './components/Navbar';
+import { NetworkStatusBanner } from './components/NetworkStatusBanner';
 import { PrivacyCookieBanner } from './components/PrivacyCookieBanner';
 
 const CollectionsSection = lazy(() =>
@@ -84,6 +86,7 @@ const parseRoute = (): AppRoute => {
   if (pathname === '/films') return { kind: 'films' };
   if (pathname === '/about') return { kind: 'about' };
   if (pathname === '/enquiry') return { kind: 'enquiry' };
+  if (pathname === '/500') return { kind: 'server-error' };
 
   if (pathname.startsWith('/collections/')) {
     const slug = pathname.slice('/collections/'.length);
@@ -139,7 +142,9 @@ export function App() {
       ? `/collections/${route.collection.id}`
       : route.kind === 'home'
         ? '/'
-        : `/${route.kind}`;
+        : route.kind === 'server-error'
+          ? '/500'
+          : `/${route.kind}`;
 
   const onLightSurface =
     route.kind === 'collections' ||
@@ -161,63 +166,73 @@ export function App() {
         />
 
         <main>
-          <Suspense
-            fallback={
-              <div
-                className={`min-h-[75vh] w-full ${
-                  onLightSurface ? 'bg-[#F1F0EA]' : 'bg-[#111315]'
-                }`}
-              />
-            }
-          >
-            {route.kind === 'home' && (
-              <>
-                <Hero
-                  introReady={introReady}
-                  onNavigate={navigate}
-                  onScrollNext={() =>
-                    document
-                      .getElementById('featured-collections')
-                      ?.scrollIntoView({ behavior: 'smooth' })
-                  }
+          <AppErrorBoundary onReturnHome={() => navigate('/')}>
+            <Suspense
+              fallback={
+                <div
+                  className={`min-h-[75vh] w-full ${
+                    onLightSurface ? 'bg-[#F1F0EA]' : 'bg-[#111315]'
+                  }`}
                 />
-                <HomeFeaturedSections
-                  onNavigate={navigate}
+              }
+            >
+              {route.kind === 'home' && (
+                <>
+                  <Hero
+                    introReady={introReady}
+                    onNavigate={navigate}
+                    onScrollNext={() =>
+                      document
+                        .getElementById('featured-collections')
+                        ?.scrollIntoView({ behavior: 'smooth' })
+                    }
+                  />
+                  <HomeFeaturedSections
+                    onNavigate={navigate}
+                    onOpenCollection={openCollection}
+                  />
+                  <AboutSection mode="preview" onNavigate={navigate} />
+                  <EnquirySection mode="section" onNavigate={navigate} />
+                </>
+              )}
+
+              {route.kind === 'collections' && (
+                <CollectionsSection
                   onOpenCollection={openCollection}
+                  onNavigate={navigate}
                 />
-                <AboutSection mode="preview" onNavigate={navigate} />
-                <EnquirySection mode="section" onNavigate={navigate} />
-              </>
-            )}
+              )}
 
-            {route.kind === 'collections' && (
-              <CollectionsSection
-                onOpenCollection={openCollection}
-                onNavigate={navigate}
-              />
-            )}
+              {route.kind === 'collection' && (
+                <CollectionGalleryView
+                  collection={route.collection}
+                  onBack={() => navigate('/collections')}
+                  onSwitchCollection={openCollection}
+                />
+              )}
 
-            {route.kind === 'collection' && (
-              <CollectionGalleryView
-                collection={route.collection}
-                onBack={() => navigate('/collections')}
-                onSwitchCollection={openCollection}
-              />
-            )}
+              {route.kind === 'films' && <FilmsSection onNavigate={navigate} />}
 
-            {route.kind === 'films' && <FilmsSection onNavigate={navigate} />}
+              {route.kind === 'about' && <AboutSection mode="page" onNavigate={navigate} />}
 
-            {route.kind === 'about' && <AboutSection mode="page" onNavigate={navigate} />}
+              {route.kind === 'enquiry' && <EnquirySection mode="page" onNavigate={navigate} />}
 
-            {route.kind === 'enquiry' && <EnquirySection mode="page" onNavigate={navigate} />}
+              {route.kind === 'server-error' && (
+                <ServerErrorPage
+                  onReturnHome={() => navigate('/')}
+                  onRetry={() => window.location.reload()}
+                  onBrowseCollections={() => navigate('/collections')}
+                />
+              )}
 
-            {route.kind === 'not-found' && (
-              <NotFoundPage
-                onReturnHome={() => navigate('/')}
-                onBrowseCollections={() => navigate('/collections')}
-              />
-            )}
-          </Suspense>
+              {route.kind === 'not-found' && (
+                <NotFoundPage
+                  onReturnHome={() => navigate('/')}
+                  onBrowseCollections={() => navigate('/collections')}
+                />
+              )}
+            </Suspense>
+          </AppErrorBoundary>
         </main>
 
         <Footer
@@ -229,6 +244,8 @@ export function App() {
           externalModalOpen={cookieModalOpen}
           onCloseExternalModal={() => setCookieModalOpen(false)}
         />
+
+        <NetworkStatusBanner />
       </div>
     </MotionConfig>
   );

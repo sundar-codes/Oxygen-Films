@@ -112,6 +112,9 @@ export const Lightbox: React.FC<LightboxProps> = ({
         setScale(1);
         setPan({ x: 0, y: 0 });
       }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+      }
     };
 
     document.body.style.overflow = 'hidden';
@@ -352,6 +355,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                         alt={`${collectionLabel} photograph by Oxygen Films Coimbatore — full resolution frame ${activeIndex + 1}`}
                         draggable={false}
                         decoding="async"
+                        onDragStart={(e) => e.preventDefault()}
                         onContextMenu={(e) => e.preventDefault()}
                         onLoad={() => setHighResLoaded(true)}
                         onError={() => setImgError(true)}
@@ -366,7 +370,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                           highResLoaded
                             ? 'relative opacity-100'
                             : 'pointer-events-none absolute inset-0 m-auto opacity-0'
-                        } max-h-[68vh] w-auto max-w-full rounded-xl object-contain shadow-[0_30px_80px_rgba(0,0,0,0.65)] select-none`}
+                        } protected-media max-h-[68vh] w-auto max-w-full rounded-xl object-contain shadow-[0_30px_80px_rgba(0,0,0,0.65)]`}
                       />
                     </div>
                   </div>
