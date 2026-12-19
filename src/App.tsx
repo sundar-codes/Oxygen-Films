@@ -29,6 +29,12 @@ const AboutSection = lazy(() =>
 const EnquirySection = lazy(() =>
   import('./components/EnquirySection').then((m) => ({ default: m.EnquirySection }))
 );
+const PrivacyPolicyPage = lazy(() =>
+  import('./components/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const CookiePolicyPage = lazy(() =>
+  import('./components/LegalPages').then((m) => ({ default: m.CookiePolicyPage }))
+);
 const NotFoundPage = lazy(() =>
   import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
@@ -86,6 +92,8 @@ const parseRoute = (): AppRoute => {
   if (pathname === '/films') return { kind: 'films' };
   if (pathname === '/about') return { kind: 'about' };
   if (pathname === '/enquiry') return { kind: 'enquiry' };
+  if (pathname === '/privacy-policy') return { kind: 'privacy-policy' };
+  if (pathname === '/cookie-policy') return { kind: 'cookie-policy' };
   if (pathname === '/500') return { kind: 'server-error' };
 
   if (pathname.startsWith('/collections/')) {
@@ -150,7 +158,9 @@ export function App() {
     route.kind === 'collections' ||
     route.kind === 'collection' ||
     route.kind === 'about' ||
-    route.kind === 'enquiry';
+    route.kind === 'enquiry' ||
+    route.kind === 'privacy-policy' ||
+    route.kind === 'cookie-policy';
 
   return (
     <MotionConfig reducedMotion="user">
@@ -217,6 +227,17 @@ export function App() {
 
               {route.kind === 'enquiry' && <EnquirySection mode="page" onNavigate={navigate} />}
 
+              {route.kind === 'privacy-policy' && (
+                <PrivacyPolicyPage onNavigate={navigate} />
+              )}
+
+              {route.kind === 'cookie-policy' && (
+                <CookiePolicyPage
+                  onNavigate={navigate}
+                  onOpenCookiePreferences={() => setCookieModalOpen(true)}
+                />
+              )}
+
               {route.kind === 'server-error' && (
                 <ServerErrorPage
                   onReturnHome={() => navigate('/')}
@@ -243,6 +264,7 @@ export function App() {
         <PrivacyCookieBanner
           externalModalOpen={cookieModalOpen}
           onCloseExternalModal={() => setCookieModalOpen(false)}
+          onNavigate={navigate}
         />
 
         <NetworkStatusBanner />

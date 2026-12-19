@@ -35,11 +35,11 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
           e.preventDefault();
           onOpen(collection.id);
         }}
-        aria-label={`Open ${collection.folderName} collection (${collection.count} photographs)`}
-        className="block w-full overflow-hidden rounded-2xl border border-[#111315]/10 bg-[#181A1D] p-2.5 text-left shadow-[0_18px_38px_-18px_rgba(17,19,21,0.28)] transition-all duration-300 hover:-translate-y-1 hover:border-[#858E7C]/60 hover:shadow-[0_26px_50px_-16px_rgba(17,19,21,0.36)] sm:rounded-3xl sm:p-4"
+        aria-label={`Open ${collection.displayTitle} story (${collection.count} photographs)`}
+        className="block w-full overflow-hidden rounded-2xl bg-[#181A1D] p-2.5 text-left shadow-[0_18px_38px_-18px_rgba(17,19,21,0.28)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#1E2125] hover:shadow-[0_26px_50px_-16px_rgba(17,19,21,0.36)] sm:rounded-3xl sm:p-4"
       >
         {/* Curated Uncropped Photograph Preview */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-[#D7D5CC]/14 bg-[#111315] sm:rounded-2xl">
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#111315] sm:rounded-2xl">
           {!loaded && !failed && (
             <div
               aria-hidden="true"
@@ -86,14 +86,14 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
         >
           <div className="min-w-0">
             <p className="font-sans text-[9px] font-medium tracking-[0.16em] text-[#858E7C] uppercase tabular-nums sm:text-[10px]">
-              {collection.count} Photographs
+              {collection.category} · {collection.count} Photos
             </p>
             <h3
               className={`mt-1 font-serif font-normal leading-tight text-[#F1F0EA] transition-colors group-hover:text-[#D7D5CC] ${
                 isFeatured ? 'text-2xl sm:text-[1.75rem]' : 'text-[0.95rem] sm:text-xl'
               }`}
             >
-              {collection.folderName}
+              {collection.displayTitle}
             </h3>
             <p
               className={`mt-1 line-clamp-1 font-sans font-light text-[#777872] ${

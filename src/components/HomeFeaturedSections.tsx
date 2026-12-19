@@ -26,77 +26,90 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
   const [featuredPosterLoaded, setFeaturedPosterLoaded] = useState(false);
   const [featuredPosterFailed, setFeaturedPosterFailed] = useState(false);
 
-  const featuredCollection = WEDDING_COLLECTIONS[0];
+  const selectedStories = [
+    WEDDING_COLLECTIONS.find((c) => c.id === 'wedding') ?? WEDDING_COLLECTIONS[0],
+    WEDDING_COLLECTIONS.find((c) => c.id === 'christian-wedding') ?? WEDDING_COLLECTIONS[1],
+    WEDDING_COLLECTIONS.find((c) => c.id === 'engagement') ?? WEDDING_COLLECTIONS[2],
+  ].filter(Boolean);
+
+  const leadStory = selectedStories[0];
+  const companionStories = selectedStories.slice(1, 3);
   const featuredFilm = DRIVE_FILMS[1] ?? DRIVE_FILMS[0];
 
   return (
     <>
-      {/* 1. FEATURED COLLECTIONS ENTRY */}
+      {/* 1. SELECTED WEDDING STORIES — Asymmetric Editorial Composition */}
       <section
         id="featured-collections"
         className="bg-[#F1F0EA] py-16 text-[#111315] sm:py-24"
       >
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
-            <div className="min-w-0 lg:col-span-6">
+          <div className="flex flex-col justify-between gap-6 border-b border-[#D7D5CC] pb-8 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
               <p className="font-sans text-[11px] tracking-[0.24em] text-[#777872] uppercase">
-                01 · Photography Archive · {DRIVE_STATS.totalPhotoFolders} Collections
+                01 · Selected Wedding Stories · {DRIVE_STATS.totalPhotoFolders} Collections
               </p>
               <h2 className="mt-3 font-serif text-4xl leading-[1.08] font-normal text-[#111315] sm:text-5xl">
-                Curated albums built to outlast trends.
+                Curated stories built to outlast trends.
               </h2>
-              <p className="mt-4 max-w-lg font-sans text-sm leading-relaxed font-light text-[#777872] sm:text-base">
-                Every wedding, reception, engagement, and portrait story from Coimbatore is archived
-                in its own photography collection—preserving complete uncropped frames and true
-                natural colour.
+              <p className="mt-3.5 max-w-xl font-sans text-sm leading-relaxed font-light text-[#777872] sm:text-base">
+                Every wedding, engagement, and portrait chapter is archived in full with complete
+                uncropped framing and honest natural light.
               </p>
-
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-y border-[#D7D5CC] py-4">
-                {WEDDING_COLLECTIONS.slice(0, 6).map((col) => (
-                  <a
-                    key={col.id}
-                    href={`/collections/${col.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onOpenCollection(col.id);
-                    }}
-                    className="font-sans text-xs tracking-[0.14em] text-[#111315]/75 uppercase transition-colors hover:text-[#111315]"
-                  >
-                    {col.folderName}
-                  </a>
-                ))}
-              </div>
-
-              <div className="mt-7">
-                <a
-                  href="/collections"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate('/collections');
-                  }}
-                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#111315] px-7 py-3.5 font-sans text-xs font-medium tracking-[0.18em] text-[#F1F0EA] uppercase transition-colors hover:bg-[#858E7C]"
-                >
-                  <span>Explore Collections</span>
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </div>
             </div>
 
-            {featuredCollection && (
-              <div className="mx-auto w-full min-w-0 max-w-[440px] lg:col-span-6 lg:max-w-[460px]">
+            <div className="shrink-0">
+              <a
+                href="/collections"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/collections');
+                }}
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#111315] px-7 py-3.5 font-sans text-xs font-medium tracking-[0.18em] text-[#F1F0EA] uppercase transition-colors hover:bg-[#858E7C]"
+              >
+                <span>Explore Collections</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Asymmetric Trio (1 lead + 2 offset companion stories; never all 10 collections on Homepage) */}
+          <div className="mt-10 grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
+            {leadStory && (
+              <div className="min-w-0 lg:col-span-6">
                 <CollectionFolderCard
-                  collection={featuredCollection}
+                  collection={leadStory}
                   cardIndex={0}
                   variant="featured"
-                  onOpen={(collectionId) => onOpenCollection(collectionId)}
+                  onOpen={onOpenCollection}
                 />
               </div>
             )}
+
+            <div className="min-w-0 lg:col-span-6 lg:pt-12">
+              <div className="grid grid-cols-2 gap-3.5 sm:gap-6">
+                {companionStories.map((story, idx) => (
+                  <CollectionFolderCard
+                    key={story.id}
+                    collection={story}
+                    cardIndex={idx + 1}
+                    eager
+                    onOpen={onOpenCollection}
+                  />
+                ))}
+              </div>
+
+              <p className="mt-6 font-sans text-xs leading-relaxed font-light text-[#777872]">
+                Also archived in the full collection index: Pre-Wedding, Reception, Moments, Baby
+                Shower, Family Portraits, and Editorial Portraits ({DRIVE_STATS.totalPhotos}{' '}
+                photographs total).
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. FEATURED FILMS ENTRY — Static curated screening preview */}
+      {/* 2. FEATURED FILM ENTRY — Static curated screening preview */}
       {featuredFilm && (
         <section
           id="featured-films"
@@ -117,7 +130,7 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
                   onFocus={() => warmFilmStream(featuredFilm.id)}
                   onClick={() => setActiveFilm(featuredFilm)}
                   aria-label={`Watch featured film: ${featuredFilm.title}`}
-                  className="group block w-full overflow-hidden rounded-2xl border border-[#D7D5CC]/18 bg-[#181A1D] p-3 text-left shadow-[0_26px_64px_-24px_rgba(0,0,0,0.75)] transition-all duration-300 hover:border-[#858E7C]/65 sm:rounded-3xl sm:p-4"
+                  className="group block w-full overflow-hidden rounded-2xl bg-[#181A1D] p-3 text-left shadow-[0_26px_64px_-24px_rgba(0,0,0,0.75)] transition-all duration-300 hover:bg-[#1E2125] sm:rounded-3xl sm:p-4"
                 >
                   <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-[#1E2125] sm:rounded-2xl">
                     {!featuredPosterLoaded && !featuredPosterFailed && (
@@ -157,8 +170,9 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
 
                   <div className="flex items-end justify-between gap-4 px-2 pt-4 pb-1 sm:px-3">
                     <div className="min-w-0">
-                      <p className="font-sans text-[10px] tracking-[0.2em] text-[#858E7C] uppercase">
+                      <p className="font-sans text-[10px] tracking-[0.2em] text-[#858E7C] uppercase tabular-nums">
                         Featured Screening · {featuredFilm.category}
+                        {featuredFilm.duration ? ` · ${featuredFilm.duration}` : ''}
                       </p>
                       <h3 className="mt-1 truncate font-serif text-xl text-[#F1F0EA] sm:text-2xl">
                         {featuredFilm.title}
@@ -174,7 +188,7 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
 
               <div className="min-w-0 lg:col-span-5">
                 <p className="font-sans text-[11px] tracking-[0.24em] text-[#858E7C] uppercase">
-                  02 · Cinema Archive · {DRIVE_FILMS.length} films to explore
+                  02 · Cinema Archive · {DRIVE_FILMS.length} films
                 </p>
                 <h2 className="mt-3 font-serif text-4xl leading-[1.08] font-normal text-[#F1F0EA] sm:text-5xl">
                   Wedding cinema cut with restraint and rhythm.
@@ -194,7 +208,7 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
                     }}
                     className="group inline-flex items-center gap-2.5 rounded-full bg-[#F1F0EA] px-7 py-3.5 font-sans text-xs font-medium tracking-[0.18em] text-[#111315] uppercase transition-colors hover:bg-[#D7D5CC]"
                   >
-                    <span>Explore Films</span>
+                    <span>Watch Films</span>
                     <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
                 </div>

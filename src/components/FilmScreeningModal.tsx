@@ -128,8 +128,9 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
             {/* Compact Header Bar */}
             <div className="relative z-20 flex shrink-0 items-center justify-between gap-3 border-b border-[#D7D5CC]/12 bg-[#181A1D] px-4 py-3 sm:px-6 sm:py-3.5">
               <div className="min-w-0">
-                <p className="font-sans text-[10px] tracking-[0.2em] text-[#858E7C] uppercase">
+                <p className="font-sans text-[10px] tracking-[0.2em] text-[#858E7C] uppercase tabular-nums">
                   {film.category}
+                  {film.duration ? ` · ${film.duration}` : ''}
                 </p>
                 <h2 className="mt-0.5 truncate font-serif text-lg text-[#F1F0EA] sm:text-2xl">
                   {film.title}

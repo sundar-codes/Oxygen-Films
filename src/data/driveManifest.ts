@@ -24,6 +24,7 @@ export interface DriveFilm {
   folderName: string;
   title: string;
   category: 'Wedding Films' | 'Pre-Wedding' | 'Engagement';
+  duration?: string;
   poster: string;
   width: number;
   height: number;
@@ -1798,7 +1799,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Engagement",
     "poster": "/media/video-posters/01-kiran-pavithraa-engagement-film.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "3:25"
   },
   {
     "id": "film-02",
@@ -1808,7 +1810,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Wedding Films",
     "poster": "/media/video-posters/02-kishore-mekha-wedding-film.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "3:18"
   },
   {
     "id": "film-03",
@@ -1818,7 +1821,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Wedding Films",
     "poster": "/media/video-posters/03-manoj-priya.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "0:37"
   },
   {
     "id": "film-04",
@@ -1828,7 +1832,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Pre-Wedding",
     "poster": "/media/video-posters/04-ms-pre-wedding-01.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "0:44"
   },
   {
     "id": "film-05",
@@ -1838,7 +1843,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Wedding Films",
     "poster": "/media/video-posters/05-nithesh-harish-film.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "0:49"
   },
   {
     "id": "film-06",
@@ -1848,7 +1854,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Wedding Films",
     "poster": "/media/video-posters/06-nithesh-haritha-wedding-story.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "2:50"
   },
   {
     "id": "film-07",
@@ -1858,7 +1865,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Pre-Wedding",
     "poster": "/media/video-posters/07-pavi-santhosh-prewedding-01.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "0:52"
   },
   {
     "id": "film-08",
@@ -1868,7 +1876,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Wedding Films",
     "poster": "/media/video-posters/08-pooja-sai-film-01.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "0:48"
   },
   {
     "id": "film-09",
@@ -1878,7 +1887,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Pre-Wedding",
     "poster": "/media/video-posters/09-sakthi-akshay-prewedding-film.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "0:52"
   },
   {
     "id": "film-10",
@@ -1888,7 +1898,8 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Wedding Films",
     "poster": "/media/video-posters/10-thomas-sandra-wedding-film.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "3:31"
   },
   {
     "id": "film-11",
@@ -1898,6 +1909,7 @@ export const DRIVE_FILMS: DriveFilm[] = [
     "category": "Wedding Films",
     "poster": "/media/video-posters/11-wedding-bus-story.webp?v=3",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "duration": "0:49"
   }
 ];

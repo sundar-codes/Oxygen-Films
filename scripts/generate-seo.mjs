@@ -277,6 +277,47 @@ const routes = [
       </main>
     `,
   },
+  {
+    path: '/privacy-policy',
+    priority: '0.4',
+    changefreq: 'yearly',
+    title: 'Privacy Policy | Oxygen Films Coimbatore',
+    description:
+      'Privacy Policy explaining how Oxygen Films in Coimbatore handles wedding enquiry details transparently.',
+    ogImage: DEFAULT_IMAGE,
+    jsonLd: [
+      breadcrumb([
+        { name: 'Home', path: '/' },
+        { name: 'Privacy Policy', path: '/privacy-policy' },
+      ]),
+    ],
+    bodyHtml: `
+      <main>
+        <h1>Privacy Policy — Oxygen Films</h1>
+        <p>Contact: ${STUDIO_EMAIL} · ${WHATSAPP_DISPLAY} · ${esc(FULL_ADDRESS)}.</p>
+      </main>
+    `,
+  },
+  {
+    path: '/cookie-policy',
+    priority: '0.4',
+    changefreq: 'yearly',
+    title: 'Cookie Policy | Oxygen Films Coimbatore',
+    description: 'Cookie Policy and minimal local storage disclosures for Oxygen Films.',
+    ogImage: DEFAULT_IMAGE,
+    jsonLd: [
+      breadcrumb([
+        { name: 'Home', path: '/' },
+        { name: 'Cookie Policy', path: '/cookie-policy' },
+      ]),
+    ],
+    bodyHtml: `
+      <main>
+        <h1>Cookie Policy — Oxygen Films</h1>
+        <p>Oxygen Films uses only essential local storage without advertising trackers.</p>
+      </main>
+    `,
+  },
 ];
 
 if (!fs.existsSync(distDir)) {

@@ -8,6 +8,8 @@ export type AppRoute =
   | { kind: 'films' }
   | { kind: 'about' }
   | { kind: 'enquiry' }
+  | { kind: 'privacy-policy' }
+  | { kind: 'cookie-policy' }
   | { kind: 'server-error' }
   | { kind: 'not-found' };
 
@@ -260,6 +262,38 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
             name: 'Enquire With Oxygen Films Coimbatore',
             url: absoluteUrl('/enquiry'),
           },
+        ],
+      };
+
+    case 'privacy-policy':
+      return {
+        title: 'Privacy Policy | Oxygen Films Coimbatore',
+        description:
+          'Privacy Policy explaining how Oxygen Films in Coimbatore handles wedding enquiry contact details transparently.',
+        canonicalUrl: absoluteUrl('/privacy-policy'),
+        ogImage: DEFAULT_OG_IMAGE,
+        robots: 'index, follow',
+        jsonLd: [
+          breadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Privacy Policy', path: '/privacy-policy' },
+          ]),
+        ],
+      };
+
+    case 'cookie-policy':
+      return {
+        title: 'Cookie Policy | Oxygen Films Coimbatore',
+        description:
+          'Cookie Policy and local storage disclosures for the Oxygen Films website.',
+        canonicalUrl: absoluteUrl('/cookie-policy'),
+        ogImage: DEFAULT_OG_IMAGE,
+        robots: 'index, follow',
+        jsonLd: [
+          breadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Cookie Policy', path: '/cookie-policy' },
+          ]),
         ],
       };
 

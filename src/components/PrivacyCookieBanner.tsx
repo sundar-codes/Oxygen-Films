@@ -13,6 +13,7 @@ interface ConsentPreferences {
 interface PrivacyCookieBannerProps {
   externalModalOpen: boolean;
   onCloseExternalModal: () => void;
+  onNavigate?: (path: string) => void;
 }
 
 const readStoredConsent = (): ConsentPreferences | null => {
@@ -34,6 +35,7 @@ const readStoredConsent = (): ConsentPreferences | null => {
 export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
   externalModalOpen,
   onCloseExternalModal,
+  onNavigate,
 }) => {
   const [bannerVisible, setBannerVisible] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -210,10 +212,37 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
                     </button>
                   </div>
                   <p className="mt-1.5 font-sans text-xs leading-relaxed font-light text-[#777872]">
-                    Remembers preference for screening films inside the player modal. No tracking
-                    pixels or ad cookies are loaded.
+                    Remembers your preference for screening films inside the player modal. No
+                    tracking pixels or advertising cookies are loaded.
                   </p>
                 </div>
+
+                {onNavigate && (
+                  <div className="flex flex-wrap items-center gap-4 pt-1 font-sans text-xs text-[#111315]">
+                    <a
+                      href="/privacy-policy"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        closeModal();
+                        onNavigate('/privacy-policy');
+                      }}
+                      className="underline decoration-[#858E7C] underline-offset-4 hover:text-[#777872]"
+                    >
+                      Read Privacy Policy
+                    </a>
+                    <a
+                      href="/cookie-policy"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        closeModal();
+                        onNavigate('/cookie-policy');
+                      }}
+                      className="underline decoration-[#858E7C] underline-offset-4 hover:text-[#777872]"
+                    >
+                      Read Cookie Policy
+                    </a>
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#D7D5CC] pt-4">

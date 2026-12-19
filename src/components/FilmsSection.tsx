@@ -139,7 +139,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onNavigate }) => {
                     onFocus={() => warmFilmStream(film.id)}
                     onClick={() => setActiveFilm(film)}
                     aria-label={`Watch ${film.title}`}
-                    className="block w-full overflow-hidden rounded-xl border border-[#D7D5CC]/12 bg-[#181A1D] text-left shadow-[0_18px_36px_-16px_rgba(0,0,0,0.6)] transition-all duration-300 hover:border-[#858E7C]/65 sm:rounded-2xl"
+                    className="block w-full overflow-hidden rounded-xl bg-[#181A1D] text-left shadow-[0_18px_36px_-16px_rgba(0,0,0,0.6)] transition-all duration-300 hover:bg-[#1E2125] sm:rounded-2xl"
                   >
                     <div className="relative aspect-video w-full overflow-hidden bg-[#1E2125]">
                       {!posterLoaded && !posterFailed && (
@@ -182,8 +182,9 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onNavigate }) => {
                     </div>
 
                     <div className="p-3 sm:p-5">
-                      <span className="font-sans text-[9px] tracking-[0.18em] text-[#858E7C] uppercase sm:text-[10px]">
+                      <span className="font-sans text-[9px] tracking-[0.18em] text-[#858E7C] uppercase tabular-nums sm:text-[10px]">
                         {film.category}
+                        {film.duration ? ` · ${film.duration}` : ''}
                       </span>
                       <h2 className="mt-1 line-clamp-2 font-serif text-[0.95rem] leading-snug text-[#F1F0EA] sm:text-xl lg:text-2xl">
                         {film.title}

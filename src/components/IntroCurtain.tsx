@@ -47,12 +47,12 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
     const openTimer = window.setTimeout(() => {
       setPhase('opening');
       onRevealStart?.();
-    }, 450);
+    }, 300);
 
     const doneTimer = window.setTimeout(() => {
       setPhase('done');
       onComplete?.();
-    }, 1350);
+    }, 1050);
 
     return () => {
       window.clearTimeout(openTimer);

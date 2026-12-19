@@ -1,6 +1,7 @@
 const STUDIO_EMAIL = 'Oxygenfilms93@gmail.com';
 const STUDIO_WHATSAPP = '+91 97503 82024';
 const STUDIO_ADDRESS = 'SKM Illam, 95/64, Ramangalam Rd, R.S. Puram, Coimbatore, Tamil Nadu 641002';
+const EMAIL_LOGO_URL = 'https://oxygen-films.vercel.app/brand/oxygen-logo-white.png';
 
 const EVENT_TYPES = new Set([
   'Wedding',
@@ -17,45 +18,12 @@ const EVENT_TYPES = new Set([
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const INDIAN_MOBILE_RE = /^[6-9]\d{9}$/;
 const NAME_RE = /^[\p{L}][\p{L}\p{M}\s.'&-]{1,99}$/u;
-const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_WINDOW_SEC = 10 * 60;
 const RATE_MAX_REQUESTS = 6;
 const DEDUP_WINDOW_MS = 5 * 60 * 1000;
 const ipHits = new Map();
 const recentSubmissions = new Map();
-
-function getTodayIstDateString() {
-  try {
-    return new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Kolkata',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
-  } catch {
-    return new Date().toISOString().slice(0, 10);
-  }
-}
-
-function isValidEventDate(rawDate) {
-  const m = ISO_DATE_RE.exec(rawDate);
-  if (!m) return false;
-  const year = Number.parseInt(m[1], 10);
-  const month = Number.parseInt(m[2], 10);
-  const day = Number.parseInt(m[3], 10);
-  const dt = new Date(Date.UTC(year, month - 1, day));
-  if (
-    dt.getUTCFullYear() !== year ||
-    dt.getUTCMonth() !== month - 1 ||
-    dt.getUTCDate() !== day
-  ) {
-    return false;
-  }
-  const today = getTodayIstDateString();
-  const maxYear = Number.parseInt(today.slice(0, 4), 10) + 5;
-  return rawDate >= today && year <= maxYear;
-}
 
 function normalizeIndianMobile(raw) {
   let digits = String(raw || '').trim().replace(/[\s()-]/g, '');
@@ -71,9 +39,7 @@ function validatePayload(input) {
     phone: normalizeIndianMobile(input?.phone),
     email: String(input?.email ?? '').trim().toLowerCase(),
     eventType: String(input?.eventType ?? '').trim(),
-    eventDate: String(input?.eventDate ?? '').trim(),
     location: String(input?.location ?? '').trim(),
-    message: String(input?.message ?? '').trim().slice(0, 1200),
     website: String(input?.website ?? '').trim(),
   };
 
@@ -100,11 +66,6 @@ function validatePayload(input) {
 
   if (!sanitized.eventType || !EVENT_TYPES.has(sanitized.eventType)) {
     errors.eventType = 'Please select an event type.';
-  }
-
-  if (!sanitized.eventDate) errors.eventDate = 'Please choose your event date.';
-  else if (!isValidEventDate(sanitized.eventDate)) {
-    errors.eventDate = 'Please select today or an upcoming event date.';
   }
 
   if (!sanitized.location || sanitized.location.length < 2 || /^\d+$/.test(sanitized.location)) {
@@ -145,11 +106,40 @@ function getClientIp(req) {
   return req.socket?.remoteAddress || 'unknown';
 }
 
-function isRateLimited(ip) {
+async function checkRateLimit(ip, env) {
+  const redisUrl = env.UPSTASH_REDIS_REST_URL;
+  const redisToken = env.UPSTASH_REDIS_REST_TOKEN;
+  if (redisUrl && redisToken) {
+    try {
+      const key = `oxygen:ratelimit:enquiry:${ip}`;
+      const pipe = await fetch(`${redisUrl.replace(/\/$/, '')}/pipeline`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${redisToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify([
+          ['INCR', key],
+          ['EXPIRE', key, RATE_WINDOW_SEC, 'NX'],
+        ]),
+      });
+      if (pipe.ok) {
+        const result = await pipe.json();
+        const count = Number(result?.[0]?.result ?? 0);
+        if (Number.isFinite(count) && count > RATE_MAX_REQUESTS) {
+          return true;
+        }
+        return false;
+      }
+    } catch {
+      // Fall back safely to in-memory window if Redis REST is momentarily unreachable
+    }
+  }
+
   const now = Date.now();
   const entry = ipHits.get(ip);
   if (!entry || now > entry.resetAt) {
-    ipHits.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    ipHits.set(ip, { count: 1, resetAt: now + RATE_WINDOW_SEC * 1000 });
     return false;
   }
   entry.count += 1;
@@ -161,10 +151,34 @@ function isDuplicateSubmission(d) {
   for (const [k, expiresAt] of recentSubmissions.entries()) {
     if (now > expiresAt) recentSubmissions.delete(k);
   }
-  const key = `${d.email}|${d.phone}|${d.eventType}|${d.eventDate}|${d.location}|${d.message}`;
+  const key = `${d.email}|${d.phone}|${d.eventType}|${d.location}`;
   if (recentSubmissions.has(key)) return true;
   recentSubmissions.set(key, now + DEDUP_WINDOW_MS);
   return false;
+}
+
+function generateEnquiryReference() {
+  const now = new Date();
+  const yy = String(now.getUTCFullYear()).slice(-2);
+  const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(now.getUTCDate()).padStart(2, '0');
+  const bytes = new Uint8Array(2);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    bytes[0] = Math.floor(Math.random() * 256);
+    bytes[1] = Math.floor(Math.random() * 256);
+  }
+  const suffix = Array.from(bytes, (b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+  return `OXY-${yy}${mm}${dd}-${suffix}`;
+}
+
+function extractAddress(fromRaw) {
+  const raw = String(fromRaw || '').trim();
+  const match = raw.match(/<([^>]+)>/);
+  return (match ? match[1] : raw).trim();
 }
 
 async function readBody(req) {
@@ -189,138 +203,121 @@ function buildRowsHtml(rows) {
     .map(
       ([label, val]) => `
         <tr>
-          <td style="padding:10px 14px;border-bottom:1px solid #e5dfd2;color:#777872;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;width:36%;vertical-align:top;">${escapeHtml(label)}</td>
-          <td style="padding:10px 14px;border-bottom:1px solid #e5dfd2;color:#111315;font-size:14px;line-height:1.5;vertical-align:top;white-space:pre-line;">${escapeHtml(val)}</td>
+          <td style="padding:11px 14px;border-bottom:1px solid #D7D5CC;color:#777872;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;width:36%;vertical-align:top;">${escapeHtml(label)}</td>
+          <td style="padding:11px 14px;border-bottom:1px solid #D7D5CC;color:#111315;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;vertical-align:top;">${escapeHtml(val)}</td>
         </tr>`
     )
     .join('');
 }
 
-function buildCustomerHtml(data) {
-  const rows = buildRowsHtml([
-    ['Full Name', data.name],
-    ['Phone Number', `${data.countryCode} ${data.phone}`],
-    ['Email Address', data.email],
-    ['Event Type', data.eventType],
-    ['Event Date', data.eventDate],
-    ['Event Location', data.location],
-    ['Message', data.message || '—'],
-  ]);
-
-  return `<!doctype html>
-<html>
-  <body style="margin:0;padding:32px 16px;background:#F1F0EA;font-family:Georgia,serif;color:#111315;">
-    <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #D7D5CC;">
-      <div style="background:#111315;padding:28px 32px;text-align:center;color:#F1F0EA;">
-        <div style="font-size:24px;letter-spacing:0.28em;font-weight:400;">OXYGEN</div>
-        <div style="margin-top:6px;font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.26em;color:#D7D5CC;">WEDDINGS - FILMS - STORIES</div>
-      </div>
-      <div style="padding:32px;font-family:Arial,sans-serif;">
-        <h1 style="margin:0 0 12px;font-family:Georgia,serif;font-size:26px;font-weight:400;color:#111315;">
-          Thank you for contacting OXYGEN Films, ${escapeHtml(data.name)}.
-        </h1>
-        <p style="margin:0 0 18px;font-size:14px;line-height:1.7;color:#333;">
-          We have received your enquiry. Please note this email confirms receipt of your request only and does not confirm booking availability until Nithesh and the team respond.
-        </p>
-        <table style="width:100%;border-collapse:collapse;margin:24px 0;background:#F7F6F2;border:1px solid #D7D5CC;">
-          ${rows}
-        </table>
-        <div style="margin-top:24px;padding-top:16px;border-top:1px solid #D7D5CC;font-size:12px;line-height:1.7;color:#777872;">
-          <strong style="color:#111315;">OXYGEN Films</strong><br/>
-          ${escapeHtml(STUDIO_ADDRESS)}<br/>
-          Phone / WhatsApp: ${escapeHtml(STUDIO_WHATSAPP)} · Email: ${escapeHtml(STUDIO_EMAIL)}
-        </div>
-      </div>
-    </div>
-  </body>
-</html>`;
-}
-
-function buildOwnerHtml(data, submittedAtIso) {
+function buildOwnerHtml(data, reference, submittedAtIso) {
   const istTime = new Date(submittedAtIso).toLocaleString('en-IN', {
     timeZone: 'Asia/Kolkata',
     dateStyle: 'medium',
     timeStyle: 'short',
   });
   const rows = buildRowsHtml([
-    ['Visitor Name', data.name],
+    ['Enquiry Reference', reference],
+    ['Customer Name', data.name],
+    ['Mobile Number', `${data.countryCode} ${data.phone}`],
     ['Email Address', data.email],
-    ['Phone Number', `${data.countryCode} ${data.phone}`],
     ['Event Type', data.eventType],
-    ['Event Date', data.eventDate],
     ['Event Location', data.location],
-    ['Message', data.message || '—'],
     ['Submitted At', `${istTime} IST (${submittedAtIso})`],
   ]);
 
   return `<!doctype html>
-<html>
-  <body style="margin:0;padding:24px 12px;background:#111315;font-family:Arial,sans-serif;color:#111315;">
-    <div style="max-width:600px;margin:0 auto;background:#F7F6F2;border:1px solid #858E7C;">
-      <div style="background:#111315;padding:22px 28px;border-bottom:2px solid #858E7C;color:#F1F0EA;">
-        <div style="font-size:11px;letter-spacing:0.22em;color:#858E7C;text-transform:uppercase;">New Wedding &amp; Film Enquiry</div>
-        <div style="margin-top:6px;font-family:Georgia,serif;font-size:24px;">${escapeHtml(data.name)} — ${escapeHtml(data.eventType)}</div>
-      </div>
-      <div style="padding:24px 28px;">
-        <table style="width:100%;border-collapse:collapse;background:#FFFFFF;border:1px solid #D7D5CC;">
-          ${rows}
-        </table>
-      </div>
-    </div>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#111315;font-family:Arial,Helvetica,sans-serif;color:#111315;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#F1F0EA;border:1px solid #D7D5CC;">
+      <tr>
+        <td style="background:#111315;padding:28px 32px;text-align:center;border-bottom:2px solid #858E7C;">
+          <img src="${EMAIL_LOGO_URL}" alt="OXYGEN — Weddings · Films · Stories" width="176" style="display:inline-block;max-width:176px;height:auto;border:0;" />
+          <div style="margin-top:16px;font-size:11px;letter-spacing:0.2em;color:#858E7C;text-transform:uppercase;">New Website Enquiry · ${escapeHtml(reference)}</div>
+          <div style="margin-top:6px;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#F1F0EA;font-weight:400;">${escapeHtml(data.name)} — ${escapeHtml(data.eventType)}</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:28px 28px 24px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#FFFFFF;border:1px solid #D7D5CC;">
+            ${rows}
+          </table>
+          <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#777872;">
+            Reply directly to this email to respond to ${escapeHtml(data.name)} (${escapeHtml(data.email)}).
+          </p>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>`;
 }
 
-async function sendTransactionalEmail(params) {
-  if (params.provider === 'brevo') {
-    const emailOnlyMatch = params.from.match(/<([^>]+)>/);
-    const senderEmail = emailOnlyMatch ? emailOnlyMatch[1].trim() : params.from.trim();
-    const senderName = emailOnlyMatch
-      ? params.from.replace(/<[^>]+>/, '').trim() || 'OXYGEN Films'
-      : 'OXYGEN Films';
+function buildCustomerHtml(data, reference) {
+  const rows = buildRowsHtml([
+    ['Enquiry Reference', reference],
+    ['Full Name', data.name],
+    ['Mobile Number', `${data.countryCode} ${data.phone}`],
+    ['Email Address', data.email],
+    ['Event Type', data.eventType],
+    ['Event Location', data.location],
+  ]);
 
-    const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'api-key': params.apiKey,
-      },
-      body: JSON.stringify({
-        sender: { name: senderName, email: senderEmail },
-        to: [{ email: params.to }],
-        ...(params.replyTo ? { replyTo: { email: params.replyTo } } : {}),
-        subject: params.subject,
-        htmlContent: params.html,
-        textContent: params.text,
-      }),
-    });
-    if (!resp.ok) {
-      const errText = await resp.text().catch(() => '');
-      return { ok: false, error: `Brevo ${resp.status}: ${errText.slice(0, 220)}` };
-    }
-    return { ok: true };
-  }
+  return `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:28px 12px;background:#F1F0EA;font-family:Arial,Helvetica,sans-serif;color:#111315;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #D7D5CC;">
+      <tr>
+        <td style="background:#111315;padding:30px 32px;text-align:center;">
+          <img src="${EMAIL_LOGO_URL}" alt="OXYGEN — Weddings · Films · Stories" width="184" style="display:inline-block;max-width:184px;height:auto;border:0;" />
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:32px 28px;">
+          <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.2em;color:#858E7C;text-transform:uppercase;">Enquiry Reference · ${escapeHtml(reference)}</p>
+          <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;font-weight:400;color:#111315;">
+            Thank you for reaching out, ${escapeHtml(data.name)}.
+          </h1>
+          <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#333;">
+            We have received your wedding photography &amp; film enquiry. Nithesh and our studio team will review your details and get in touch with you shortly. Please note this email confirms receipt of your enquiry only and does not yet confirm a wedding booking.
+          </p>
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#F7F6F2;border:1px solid #D7D5CC;margin:20px 0;">
+            ${rows}
+          </table>
+          <div style="margin-top:24px;padding-top:18px;border-top:1px solid #D7D5CC;font-size:12px;line-height:1.8;color:#777872;">
+            <strong style="color:#111315;letter-spacing:0.08em;text-transform:uppercase;">Oxygen Films</strong><br/>
+            ${escapeHtml(STUDIO_ADDRESS)}<br/>
+            Email: <a href="mailto:${STUDIO_EMAIL}" style="color:#111315;text-decoration:underline;">${STUDIO_EMAIL}</a> · WhatsApp / Phone: ${escapeHtml(STUDIO_WHATSAPP)}
+          </div>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
 
+async function sendResendEmail({ apiKey, from, to, replyTo, subject, html, text }) {
   const resp = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${params.apiKey}`,
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      from: params.from,
-      to: [params.to],
-      ...(params.replyTo ? { reply_to: params.replyTo } : {}),
-      subject: params.subject,
-      html: params.html,
-      text: params.text,
+      from,
+      to: [to],
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      subject,
+      html,
+      text,
     }),
   });
+
   if (!resp.ok) {
     const errText = await resp.text().catch(() => '');
-    return { ok: false, error: `Resend ${resp.status}: ${errText.slice(0, 220)}` };
+    return { ok: false, status: resp.status, error: errText.slice(0, 240) };
   }
-  return { ok: true };
+  const json = await resp.json().catch(() => ({}));
+  return { ok: true, id: json?.id || null };
 }
 
 export async function handleEnquiryRequest(req, res) {
@@ -330,8 +327,9 @@ export async function handleEnquiryRequest(req, res) {
     return;
   }
 
+  const env = typeof process !== 'undefined' && process.env ? process.env : {};
   const ip = getClientIp(req);
-  if (isRateLimited(ip)) {
+  if (await checkRateLimit(ip, env)) {
     sendJson(res, 429, {
       ok: false,
       error: 'Too many enquiries sent from this device. Please wait a few minutes and try again.',
@@ -362,97 +360,123 @@ export async function handleEnquiryRequest(req, res) {
     return;
   }
 
-  const d = validation.sanitized;
+  const apiKey = env.RESEND_API_KEY || env.EMAIL_API_KEY || '';
+  const ownerEmail = env.OXYGEN_OWNER_EMAIL || env.OWNER_EMAIL || STUDIO_EMAIL;
+  const fromEmailRaw = env.OXYGEN_FROM_EMAIL || env.FROM_EMAIL || '';
+  const replyToOwner = env.OXYGEN_REPLY_TO || ownerEmail;
 
-  const env = typeof process !== 'undefined' && process.env ? process.env : {};
-  const apiKey = env.EMAIL_API_KEY || env.RESEND_API_KEY || env.BREVO_API_KEY || '';
-  const ownerEmail = env.OWNER_EMAIL || STUDIO_EMAIL;
-  const fromEmail = env.FROM_EMAIL || '';
   const missing = [];
-  if (!apiKey) missing.push('EMAIL_API_KEY');
-  if (!fromEmail) missing.push('FROM_EMAIL');
+  if (!apiKey) missing.push('RESEND_API_KEY');
+  if (!fromEmailRaw) missing.push('OXYGEN_FROM_EMAIL');
 
   if (missing.length > 0) {
+    console.warn('[enquiry] Missing email configuration:', missing.join(', '));
     sendJson(res, 503, {
       ok: false,
-      error: `Email delivery is awaiting server credentials (${missing.join(', ')}). Your details above are still preserved — please use Enquire via WhatsApp or write to ${STUDIO_EMAIL}.`,
+      error: `Email delivery is awaiting server credentials (${missing.join(', ')}). Your details remain saved — please use Enquire via WhatsApp or email ${STUDIO_EMAIL}.`,
       missingEnv: missing,
     });
     return;
   }
 
+  const d = validation.sanitized;
   if (isDuplicateSubmission(d)) {
     sendJson(res, 409, {
       ok: false,
-      error: 'We have already received this exact enquiry a moment ago. Please allow our team time to respond.',
+      error: 'This enquiry was just submitted moments ago. Our studio team will respond shortly.',
     });
     return;
   }
 
-  const providerEnv = (env.EMAIL_PROVIDER || '').toLowerCase();
-  const provider =
-    providerEnv === 'brevo' || (!providerEnv && apiKey.startsWith('xkeysib-'))
-      ? 'brevo'
-      : 'resend';
-
+  const senderEmail = extractAddress(fromEmailRaw);
+  const reference = generateEnquiryReference();
   const submittedAtIso = new Date().toISOString();
+
   const summaryPlain = [
+    `Enquiry Reference: ${reference}`,
     `Full Name: ${d.name}`,
-    `Phone Number: ${d.countryCode} ${d.phone}`,
+    `Mobile Number: ${d.countryCode} ${d.phone}`,
     `Email Address: ${d.email}`,
     `Event Type: ${d.eventType}`,
-    `Event Date: ${d.eventDate}`,
     `Event Location: ${d.location}`,
-    ...(d.message ? [`Message: ${d.message}`] : []),
   ].join('\n');
 
   try {
-    const [customerResult, ownerResult] = await Promise.all([
-      sendTransactionalEmail({
-        provider,
-        apiKey,
-        from: fromEmail,
-        to: d.email,
-        replyTo: ownerEmail,
-        subject: `We received your enquiry — OXYGEN Films (${d.eventType})`,
-        html: buildCustomerHtml(d),
-        text: `Thank you for contacting OXYGEN Films.\n\nWe have received your enquiry (this confirms receipt only, not a confirmed booking). Our team will review your schedule and respond shortly.\n\n${summaryPlain}\n\nOXYGEN Films · ${STUDIO_ADDRESS}\nPhone / WhatsApp: ${STUDIO_WHATSAPP} · Email: ${STUDIO_EMAIL}`,
-      }),
-      sendTransactionalEmail({
-        provider,
-        apiKey,
-        from: fromEmail,
-        to: ownerEmail,
-        replyTo: d.email,
-        subject: `New Enquiry: ${d.name} · ${d.eventType} (${d.eventDate} · ${d.location})`,
-        html: buildOwnerHtml(d, submittedAtIso),
-        text: `New OXYGEN Films Enquiry\n\n${summaryPlain}\n\nSubmitted: ${submittedAtIso}`,
-      }),
-    ]);
+    // 1. Send Owner Notification FIRST
+    const ownerResult = await sendResendEmail({
+      apiKey,
+      from: `Oxygen Films Website <${senderEmail}>`,
+      to: ownerEmail,
+      replyTo: d.email,
+      subject: `New Website Enquiry — ${d.name}`,
+      html: buildOwnerHtml(d, reference, submittedAtIso),
+      text: `New Website Enquiry (${reference})\n\n${summaryPlain}\nSubmitted: ${submittedAtIso}`,
+    });
 
-    if (!customerResult.ok || !ownerResult.ok) {
+    console.info(
+      '[enquiry:owner]',
+      JSON.stringify({ reference, ok: ownerResult.ok, id: ownerResult.id ?? null, status: ownerResult.status ?? 200 })
+    );
+
+    if (!ownerResult.ok) {
       sendJson(res, 502, {
         ok: false,
+        ownerEmailSent: false,
+        customerEmailSent: false,
+        reference,
         error:
-          'We could not complete email delivery right now. Your details are preserved — please retry or use Enquire via WhatsApp.',
-        details: {
-          customerSent: customerResult.ok,
-          ownerSent: ownerResult.ok,
-        },
+          'We could not complete sending your enquiry right now. Your details remain saved — please retry or use Enquire via WhatsApp.',
+      });
+      return;
+    }
+
+    // 2. Notify Customer ONLY after Owner notification is accepted by Resend
+    const customerResult = await sendResendEmail({
+      apiKey,
+      from: `Oxygen Films <${senderEmail}>`,
+      to: d.email,
+      replyTo: replyToOwner,
+      subject: "We've received your enquiry — Oxygen Films",
+      html: buildCustomerHtml(d, reference),
+      text: `Thank you for contacting Oxygen Films.\n\nWe have received your enquiry (this receipt does not yet confirm a wedding booking). Nithesh and our studio team will review your details and contact you soon.\n\n${summaryPlain}\n\nOxygen Films · ${STUDIO_ADDRESS}\nEmail: ${STUDIO_EMAIL} · WhatsApp: ${STUDIO_WHATSAPP}`,
+    });
+
+    console.info(
+      '[enquiry:customer]',
+      JSON.stringify({
+        reference,
+        ok: customerResult.ok,
+        id: customerResult.id ?? null,
+        status: customerResult.status ?? 200,
+      })
+    );
+
+    if (!customerResult.ok) {
+      sendJson(res, 200, {
+        ok: true,
+        ownerEmailSent: true,
+        customerEmailSent: false,
+        reference,
+        submittedAt: submittedAtIso,
+        warning: `Your enquiry (${reference}) was delivered to Nithesh at Oxygen Films, though we could not send the confirmation copy to your email address right now.`,
       });
       return;
     }
 
     sendJson(res, 200, {
       ok: true,
-      customerEmailSent: true,
       ownerEmailSent: true,
+      customerEmailSent: true,
+      reference,
       submittedAt: submittedAtIso,
-      message: 'Thank you. Your enquiry was received and a confirmation email has been sent to your inbox.',
+      message: "Thank you. We've received your enquiry and sent a confirmation email to your inbox.",
     });
-  } catch {
+  } catch (err) {
+    console.error('[enquiry:error]', JSON.stringify({ reference, error: String(err?.message || err) }));
     sendJson(res, 502, {
       ok: false,
+      ownerEmailSent: false,
+      customerEmailSent: false,
       error: 'Email service is temporarily unreachable. Please use Enquire via WhatsApp or try again shortly.',
     });
   }

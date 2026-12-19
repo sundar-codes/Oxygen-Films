@@ -56,6 +56,8 @@ export const Footer: React.FC<FooterProps> = ({
               { label: 'Films', path: '/films' },
               { label: 'About', path: '/about' },
               { label: 'Enquire', path: '/enquiry' },
+              { label: 'Privacy Policy', path: '/privacy-policy' },
+              { label: 'Cookie Policy', path: '/cookie-policy' },
             ].map((item) => (
               <a
                 key={item.path}

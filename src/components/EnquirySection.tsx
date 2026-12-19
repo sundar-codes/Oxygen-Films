@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -16,7 +16,6 @@ import { STUDIO_INFO } from '../data/oxygenData';
 import {
   EVENT_TYPES,
   buildWhatsAppEnquiryText,
-  getTodayIstDateString,
   sanitizePhoneDigits,
   validateEnquiry,
   type EnquiryFieldErrors,
@@ -29,9 +28,7 @@ const INITIAL_FORM: EnquiryPayload = {
   phone: '',
   email: '',
   eventType: EVENT_TYPES[0],
-  eventDate: '',
   location: '',
-  message: '',
   website: '',
 };
 
@@ -39,7 +36,7 @@ const FIELD_CLASSES =
   'w-full rounded-xl border bg-[#F1F0EA] px-4 py-3 font-sans text-sm text-[#111315] placeholder:text-[#777872]/80 transition-colors focus:border-[#111315] focus:outline-none';
 
 const buildPayloadSignature = (p: EnquiryPayload) =>
-  `${p.email}|${p.phone}|${p.eventType}|${p.eventDate}|${p.location}|${p.message}`;
+  `${p.email}|${p.phone}|${p.eventType}|${p.location}`;
 
 interface EnquirySectionProps {
   mode?: 'section' | 'page';
@@ -51,13 +48,13 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
   onNavigate,
 }) => {
   const isPage = mode === 'page';
-  const minDate = useMemo(() => getTodayIstDateString(), []);
   const [form, setForm] = useState<EnquiryPayload>(INITIAL_FORM);
   const [errors, setErrors] = useState<EnquiryFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [lastSubmittedSig, setLastSubmittedSig] = useState<string | null>(null);
   const [submitStatus, setSubmitStatus] = useState<{
-    type: 'success' | 'error';
+    type: 'success' | 'partial' | 'error';
+    reference?: string;
     message: string;
   } | null>(null);
   const [whatsappFallback, setWhatsappFallback] = useState<string | null>(null);
@@ -95,7 +92,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
       setSubmitStatus({
         type: 'error',
         message:
-          'This exact enquiry was already sent just now. Update any field if you wish to submit again.',
+          'This exact enquiry was already submitted just now. Edit a detail if you need to send an update.',
       });
       return;
     }
@@ -110,39 +107,55 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
 
       const payload = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
+        reference?: string;
         message?: string;
+        warning?: string;
         error?: string;
         fieldErrors?: EnquiryFieldErrors;
         customerEmailSent?: boolean;
         ownerEmailSent?: boolean;
       };
 
-      if (!res.ok || !payload.ok || !payload.customerEmailSent || !payload.ownerEmailSent) {
+      // Only treat submission as accepted if the owner notification was accepted by Resend
+      if (!res.ok || !payload.ok || !payload.ownerEmailSent) {
         if (payload.fieldErrors) setErrors(payload.fieldErrors);
         setSubmitStatus({
           type: 'error',
           message:
             payload.error ||
-            'Unable to send your enquiry right now. Your entered details are preserved — please retry or use Enquire via WhatsApp.',
+            'Unable to send your enquiry right now. Your details above remain saved — please try again or use Enquire via WhatsApp.',
         });
         return;
       }
 
       setErrors({});
       setLastSubmittedSig(sig);
+
+      if (!payload.customerEmailSent) {
+        setSubmitStatus({
+          type: 'partial',
+          reference: payload.reference,
+          message:
+            payload.warning ||
+            `Enquiry received (${payload.reference ?? 'logged'}) and forwarded to Nithesh, though the confirmation email could not be delivered to your inbox right now.`,
+        });
+        return;
+      }
+
       setSubmitStatus({
         type: 'success',
+        reference: payload.reference,
         message:
           payload.message ||
-          'Thank you. Your enquiry has been received and a confirmation email has been sent to your inbox.',
+          "Thank you. We've received your enquiry and sent a confirmation email to your inbox.",
       });
     } catch {
       const offline = typeof navigator !== 'undefined' && !navigator.onLine;
       setSubmitStatus({
         type: 'error',
         message: offline
-          ? 'You appear to be offline. Your entered details are saved here—reconnect and submit again, or copy details via WhatsApp once online.'
-          : 'Network error while sending enquiry. Your details are preserved — please retry or use Enquire via WhatsApp.',
+          ? 'You appear to be offline. Your entered details remain saved — reconnect and resubmit, or use WhatsApp once back online.'
+          : 'Network error while sending your enquiry. Your details remain saved — please retry or use Enquire via WhatsApp.',
       });
     } finally {
       setSubmitting(false);
@@ -210,7 +223,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
         <div className="flex flex-col justify-between gap-5 border-b border-[#D7D5CC] pb-7 lg:flex-row lg:items-end">
           <div>
             <p className="font-sans text-[11px] tracking-[0.24em] text-[#777872] uppercase">
-              {isPage ? 'Booking & Availability · Coimbatore' : '04 · Enquiry'}
+              {isPage ? 'Enquire · Coimbatore' : '04 · Enquiry'}
             </p>
             {isPage ? (
               <h1 className="mt-2 font-serif text-4xl leading-[1.08] font-normal text-[#111315] sm:text-5xl">
@@ -265,7 +278,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
           </div>
         </div>
 
-        {/* 7-Field Editorial Enquiry Form */}
+        {/* Strict 5-Field India (+91) Enquiry Form */}
         <form
           onSubmit={handleSubmit}
           noValidate
@@ -310,38 +323,13 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               )}
             </div>
 
-            {/* 2. Email Address */}
-            <div>
-              <label
-                htmlFor="enquiry-email"
-                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
-              >
-                Email Address *
-              </label>
-              <input
-                id="enquiry-email"
-                type="email"
-                autoComplete="email"
-                required
-                placeholder="you@example.com"
-                value={form.email}
-                onChange={(e) => updateField('email', e.target.value)}
-                className={`${FIELD_CLASSES} ${
-                  errors.email ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
-                }`}
-              />
-              {errors.email && (
-                <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.email}</p>
-              )}
-            </div>
-
-            {/* 3. Indian Mobile Number (+91) */}
+            {/* 2. Mobile Number (+91) */}
             <div>
               <label
                 htmlFor="enquiry-phone"
                 className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
               >
-                Phone Number (+91) *
+                Mobile Number (+91) *
               </label>
               <div className="flex gap-2">
                 <div
@@ -373,6 +361,31 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               )}
             </div>
 
+            {/* 3. Email Address */}
+            <div>
+              <label
+                htmlFor="enquiry-email"
+                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
+              >
+                Email Address *
+              </label>
+              <input
+                id="enquiry-email"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={(e) => updateField('email', e.target.value)}
+                className={`${FIELD_CLASSES} ${
+                  errors.email ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                }`}
+              />
+              {errors.email && (
+                <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.email}</p>
+              )}
+            </div>
+
             {/* 4. Event Type */}
             <div>
               <label
@@ -401,32 +414,8 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               )}
             </div>
 
-            {/* 5. Event Date */}
-            <div>
-              <label
-                htmlFor="enquiry-event-date"
-                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
-              >
-                Event Date *
-              </label>
-              <input
-                id="enquiry-event-date"
-                type="date"
-                required
-                min={minDate}
-                value={form.eventDate}
-                onChange={(e) => updateField('eventDate', e.target.value)}
-                className={`${FIELD_CLASSES} ${
-                  errors.eventDate ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
-                }`}
-              />
-              {errors.eventDate && (
-                <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.eventDate}</p>
-              )}
-            </div>
-
-            {/* 6. Event Location */}
-            <div>
+            {/* 5. Event Location */}
+            <div className="sm:col-span-2">
               <label
                 htmlFor="enquiry-location"
                 className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
@@ -437,7 +426,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 id="enquiry-location"
                 type="text"
                 required
-                placeholder="City or venue in India (e.g. Coimbatore, Chennai)"
+                placeholder="City or venue in India (e.g. Coimbatore, Chennai, Kochi)"
                 value={form.location}
                 onChange={(e) => updateField('location', e.target.value)}
                 className={`${FIELD_CLASSES} ${
@@ -448,30 +437,6 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.location}</p>
               )}
             </div>
-
-            {/* 7. Message */}
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="enquiry-message"
-                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
-              >
-                Message / Event Notes <span className="font-normal text-[#777872]">(Optional)</span>
-              </label>
-              <textarea
-                id="enquiry-message"
-                rows={3}
-                maxLength={1200}
-                placeholder="Share your ceremony schedule, multi-day coverage notes, or questions..."
-                value={form.message}
-                onChange={(e) => updateField('message', e.target.value)}
-                className={`${FIELD_CLASSES} resize-y ${
-                  errors.message ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
-                }`}
-              />
-              {errors.message && (
-                <p className="mt-1.5 font-sans text-xs text-[#9B2C2C]">{errors.message}</p>
-              )}
-            </div>
           </div>
 
           {submitStatus && (
@@ -480,15 +445,24 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               className={`mt-6 flex items-start gap-3 rounded-xl border p-4 font-sans text-sm ${
                 submitStatus.type === 'success'
                   ? 'border-[#858E7C] bg-[#F1F0EA] text-[#111315]'
-                  : 'border-[#9B2C2C]/40 bg-[#9B2C2C]/6 text-[#9B2C2C]'
+                  : submitStatus.type === 'partial'
+                    ? 'border-[#858E7C] bg-[#F1F0EA] text-[#111315]'
+                    : 'border-[#9B2C2C]/40 bg-[#9B2C2C]/6 text-[#9B2C2C]'
               }`}
             >
-              {submitStatus.type === 'success' ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#858E7C]" />
-              ) : (
+              {submitStatus.type === 'error' ? (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#858E7C]" />
               )}
-              <p className="leading-relaxed">{submitStatus.message}</p>
+              <div className="space-y-1">
+                {submitStatus.reference && (
+                  <p className="font-sans text-[11px] font-medium tracking-[0.14em] text-[#858E7C] uppercase tabular-nums">
+                    Reference: {submitStatus.reference}
+                  </p>
+                )}
+                <p className="leading-relaxed">{submitStatus.message}</p>
+              </div>
             </div>
           )}
 

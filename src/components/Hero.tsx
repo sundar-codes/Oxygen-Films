@@ -202,7 +202,7 @@ export const Hero: React.FC<HeroProps> = ({
                 className="group inline-flex items-center gap-2 rounded-full border border-[#D7D5CC]/40 bg-[#111315]/45 px-5 py-3 font-sans text-[11px] font-medium tracking-[0.18em] text-[#F1F0EA] uppercase backdrop-blur-sm transition-colors duration-300 hover:border-[#F1F0EA] hover:bg-[#111315]/75 sm:px-6 sm:py-3.5 sm:text-xs"
               >
                 <Play className="h-3 w-3 fill-current transition-transform duration-300 group-hover:scale-110 sm:h-3.5 sm:w-3.5" />
-                <span>Explore Films</span>
+                <span>Watch Films</span>
               </a>
             </motion.div>
           </div>

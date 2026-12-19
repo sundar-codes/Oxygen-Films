@@ -23,7 +23,7 @@
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #111315;
     color: #F1F0EA;
   }
