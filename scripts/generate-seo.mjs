@@ -369,14 +369,20 @@ function buildRouteHtml(route) {
     `<meta name="twitter:image" content="${esc(route.ogImage)}" />`
   );
 
-  const gscMeta = gscToken
+  if (route.noindex) {
+    html = html.replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/,
+      '<meta name="robots" content="noindex, nofollow" />'
+    );
+  }
+  const extraMeta = gscToken
     ? `\n    <meta name="google-site-verification" content="${esc(gscToken)}" />`
     : '';
   const ldScript = `\n    <script id="oxygen-jsonld" type="application/ld+json">${JSON.stringify(
     route.jsonLd.length === 1 ? route.jsonLd[0] : route.jsonLd
   )}</script>`;
 
-  html = html.replace('</head>', `${gscMeta}${ldScript}\n  </head>`);
+  html = html.replace('</head>', `${extraMeta}${ldScript}\n  </head>`);
   html = html.replace(
     '<div id="root"></div>',
     `<div id="root"><div style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">${route.bodyHtml.trim()}</div></div>`
@@ -395,6 +401,24 @@ for (const route of routes) {
     fs.writeFileSync(path.join(outFolder, 'index.html'), html, 'utf-8');
   }
 }
+
+// Branded Vercel fallback page for edge 404s (kept out of sitemap.xml)
+const notFoundHtml = buildRouteHtml({
+  path: '/404',
+  title: 'Page Not Found | Oxygen Films Coimbatore',
+  description: 'The requested page could not be found on Oxygen Films.',
+  ogImage: DEFAULT_IMAGE,
+  noindex: true,
+  jsonLd: [organizationSchema],
+  bodyHtml: `
+    <main>
+      <h1>404 — Page Not Found</h1>
+      <p>The page you are looking for could not be found.</p>
+      <a href="/">Return Home</a>
+    </main>
+  `,
+});
+fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
 
 const today = new Date().toISOString().split('T')[0];
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
