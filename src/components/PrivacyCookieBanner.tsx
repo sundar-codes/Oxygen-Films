@@ -93,9 +93,9 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 14 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-3 bottom-3 left-3 z-40 rounded-2xl border border-[#D7D5CC]/20 bg-[#181A1D]/96 px-4 py-3.5 text-[#F1F0EA] shadow-[0_18px_48px_rgba(0,0,0,0.48)] backdrop-blur-md sm:right-5 sm:bottom-5 sm:left-auto sm:max-w-[390px]"
+            className="fixed right-3 bottom-3 left-3 z-40 rounded-xl border border-[#C6A66B]/28 bg-[#12382E]/96 px-4 py-3.5 text-[#F3EBDD] shadow-[0_18px_48px_rgba(6,20,16,0.48)] backdrop-blur-md sm:right-5 sm:bottom-5 sm:left-auto sm:max-w-[390px] sm:rounded-2xl"
           >
-            <p className="font-sans text-xs leading-relaxed font-light text-[#D7D5CC]">
+            <p className="font-sans text-xs leading-relaxed font-light text-[#C6D4CC]">
               Essential storage keeps site preferences; optional consent covers embedded video
               screening. No advertising trackers are used.
             </p>
@@ -104,7 +104,7 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
               <button
                 type="button"
                 onClick={() => persistConsent(true)}
-                className="rounded-full bg-[#F1F0EA] px-3.5 py-1.5 font-sans text-[10px] font-medium tracking-[0.14em] text-[#111315] uppercase transition-colors hover:bg-[#D7D5CC]"
+                className="rounded-full bg-[#F3EBDD] px-3.5 py-1.5 font-sans text-[10px] font-medium tracking-[0.14em] text-[#18251F] uppercase transition-colors hover:bg-[#FFFFFF]"
               >
                 Accept all
               </button>
@@ -112,7 +112,7 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
               <button
                 type="button"
                 onClick={() => persistConsent(false)}
-                className="rounded-full border border-[#D7D5CC]/30 bg-transparent px-3.5 py-1.5 font-sans text-[10px] tracking-[0.14em] text-[#F1F0EA] uppercase transition-colors hover:border-[#F1F0EA]"
+                className="rounded-full border border-[#F3EBDD]/32 bg-transparent px-3.5 py-1.5 font-sans text-[10px] tracking-[0.14em] text-[#F3EBDD] uppercase transition-colors hover:border-[#C6A66B]"
               >
                 Reject optional
               </button>
@@ -120,7 +120,7 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="px-2 py-1 font-sans text-[10px] tracking-[0.14em] text-[#858E7C] uppercase underline underline-offset-4 transition-colors hover:text-[#F1F0EA]"
+                className="px-2 py-1 font-sans text-[10px] tracking-[0.14em] text-[#C6A66B] uppercase underline underline-offset-4 transition-colors hover:text-[#FFFFFF]"
               >
                 Manage preferences
               </button>
@@ -141,18 +141,18 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeModal}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111315]/80 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B221C]/82 p-4 backdrop-blur-sm"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-2xl border border-[#D7D5CC] bg-[#F1F0EA] p-6 text-[#111315] shadow-[0_28px_80px_rgba(0,0,0,0.45)] sm:p-7"
+              className="w-full max-w-md rounded-2xl border border-[#D8CEBC] bg-[#F3EBDD] p-6 text-[#18251F] shadow-[0_28px_80px_rgba(6,20,16,0.45)] sm:p-7"
             >
-              <div className="flex items-start justify-between gap-4 border-b border-[#D7D5CC] pb-4">
+              <div className="flex items-start justify-between gap-4 border-b border-[#D8CEBC] pb-4">
                 <div>
-                  <p className="font-sans text-[10px] tracking-[0.2em] text-[#777872] uppercase">
+                  <p className="font-sans text-[10px] font-medium tracking-[0.2em] text-[#075B43] uppercase">
                     Oxygen Films · Privacy
                   </p>
-                  <h2 className="mt-1 font-serif text-2xl font-normal text-[#111315]">
+                  <h2 className="mt-1 font-serif text-2xl font-normal text-[#18251F]">
                     Privacy &amp; Cookie Preferences
                   </h2>
                 </div>
@@ -160,33 +160,33 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
                   type="button"
                   onClick={closeModal}
                   aria-label="Close privacy preferences"
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#111315]/20 text-[#111315] hover:bg-[#111315] hover:text-[#F1F0EA]"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#12382E]/25 text-[#18251F] hover:bg-[#075B43] hover:text-[#F3EBDD]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="mt-5 space-y-3.5">
-                <div className="rounded-xl border border-[#D7D5CC] bg-[#F7F6F2] p-4">
+                <div className="rounded-xl border border-[#D8CEBC] bg-[#F9F5EC] p-4">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-sans text-xs font-medium tracking-[0.12em] text-[#111315] uppercase">
+                    <span className="font-sans text-xs font-medium tracking-[0.12em] text-[#18251F] uppercase">
                       Essential Storage
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#111315] px-2.5 py-0.5 font-sans text-[10px] tracking-[0.12em] text-[#F1F0EA] uppercase">
-                      <Check className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#075B43] px-2.5 py-0.5 font-sans text-[10px] tracking-[0.12em] text-[#F3EBDD] uppercase">
+                      <Check className="h-3 w-3 text-[#C6A66B]" />
                       Active
                     </span>
                   </div>
-                  <p className="mt-1.5 font-sans text-xs leading-relaxed font-light text-[#777872]">
+                  <p className="mt-1.5 font-sans text-xs leading-relaxed font-light text-[#435A50]">
                     Stores intro session state and your consent preference locally.
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#D7D5CC] bg-[#F7F6F2] p-4">
+                <div className="rounded-xl border border-[#D8CEBC] bg-[#F9F5EC] p-4">
                   <div className="flex items-center justify-between gap-3">
                     <label
                       htmlFor="toggle-media-embeds"
-                      className="cursor-pointer font-sans text-xs font-medium tracking-[0.12em] text-[#111315] uppercase"
+                      className="cursor-pointer font-sans text-xs font-medium tracking-[0.12em] text-[#18251F] uppercase"
                     >
                       Embedded Film Player
                     </label>
@@ -198,27 +198,27 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
                       onClick={() => setMediaEmbeds((v) => !v)}
                       className={`relative h-6 w-11 rounded-full border transition-colors ${
                         mediaEmbeds
-                          ? 'border-[#858E7C] bg-[#111315]'
-                          : 'border-[#777872]/50 bg-[#E6E4DD]'
+                          ? 'border-[#075B43] bg-[#075B43]'
+                          : 'border-[#789487]/60 bg-[#E5DBC8]'
                       }`}
                     >
                       <span
                         className={`block h-4.5 w-4.5 rounded-full transition-transform ${
                           mediaEmbeds
-                            ? 'translate-x-5.5 bg-[#858E7C]'
-                            : 'translate-x-0.5 bg-[#777872]'
+                            ? 'translate-x-5.5 bg-[#C6A66B]'
+                            : 'translate-x-0.5 bg-[#789487]'
                         }`}
                       />
                     </button>
                   </div>
-                  <p className="mt-1.5 font-sans text-xs leading-relaxed font-light text-[#777872]">
+                  <p className="mt-1.5 font-sans text-xs leading-relaxed font-light text-[#435A50]">
                     Remembers your preference for screening films inside the player modal. No
                     tracking pixels or advertising cookies are loaded.
                   </p>
                 </div>
 
                 {onNavigate && (
-                  <div className="flex flex-wrap items-center gap-4 pt-1 font-sans text-xs text-[#111315]">
+                  <div className="flex flex-wrap items-center gap-4 pt-1 font-sans text-xs text-[#18251F]">
                     <a
                       href="/privacy-policy"
                       onClick={(e) => {
@@ -226,7 +226,7 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
                         closeModal();
                         onNavigate('/privacy-policy');
                       }}
-                      className="underline decoration-[#858E7C] underline-offset-4 hover:text-[#777872]"
+                      className="underline decoration-[#075B43] underline-offset-4 hover:text-[#075B43]"
                     >
                       Read Privacy Policy
                     </a>
@@ -237,7 +237,7 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
                         closeModal();
                         onNavigate('/cookie-policy');
                       }}
-                      className="underline decoration-[#858E7C] underline-offset-4 hover:text-[#777872]"
+                      className="underline decoration-[#075B43] underline-offset-4 hover:text-[#075B43]"
                     >
                       Read Cookie Policy
                     </a>
@@ -245,11 +245,11 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
                 )}
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#D7D5CC] pt-4">
+              <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#D8CEBC] pt-4">
                 <button
                   type="button"
                   onClick={() => persistConsent(false)}
-                  className="rounded-full border border-[#111315]/25 px-4 py-2 font-sans text-[11px] tracking-[0.14em] text-[#111315] uppercase transition-colors hover:border-[#111315]"
+                  className="rounded-full border border-[#12382E]/28 px-4 py-2 font-sans text-[11px] tracking-[0.14em] text-[#18251F] uppercase transition-colors hover:border-[#075B43]"
                 >
                   Reject optional
                 </button>
@@ -257,7 +257,7 @@ export const PrivacyCookieBanner: React.FC<PrivacyCookieBannerProps> = ({
                 <button
                   type="button"
                   onClick={() => persistConsent(mediaEmbeds)}
-                  className="rounded-full bg-[#111315] px-5 py-2 font-sans text-[11px] font-medium tracking-[0.14em] text-[#F1F0EA] uppercase transition-colors hover:bg-[#858E7C]"
+                  className="rounded-full bg-[#075B43] px-5 py-2 font-sans text-[11px] font-medium tracking-[0.14em] text-[#F3EBDD] uppercase transition-colors hover:bg-[#12382E]"
                 >
                   Save preferences
                 </button>

@@ -56,10 +56,10 @@ export const NetworkStatusBanner: React.FC = () => {
       className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2"
     >
       {isOffline ? (
-        <div className="flex items-center justify-between gap-3 rounded-full border border-[#D7D5CC]/25 bg-[#181A1D]/96 px-4 py-2.5 text-[#F1F0EA] shadow-[0_18px_40px_rgba(0,0,0,0.65)] backdrop-blur-md">
+        <div className="flex items-center justify-between gap-3 rounded-full border border-[#C6A66B]/30 bg-[#12382E]/96 px-4 py-2.5 text-[#F3EBDD] shadow-[0_18px_40px_rgba(6,20,16,0.65)] backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-2.5">
-            <WifiOff className="h-4 w-4 shrink-0 text-[#858E7C]" strokeWidth={1.7} />
-            <span className="truncate font-sans text-xs tracking-wide text-[#F1F0EA]">
+            <WifiOff className="h-4 w-4 shrink-0 text-[#C6A66B]" strokeWidth={1.7} />
+            <span className="truncate font-sans text-xs tracking-wide text-[#F3EBDD]">
               No internet connection
             </span>
           </div>
@@ -67,15 +67,15 @@ export const NetworkStatusBanner: React.FC = () => {
             type="button"
             onClick={handleRetryCheck}
             disabled={checking}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D7D5CC]/30 bg-[#111315] px-3.5 py-1 font-sans text-[10px] font-medium tracking-[0.14em] text-[#F1F0EA] uppercase transition-colors hover:border-[#F1F0EA] disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#F3EBDD]/32 bg-[#075B43] px-3.5 py-1 font-sans text-[10px] font-medium tracking-[0.14em] text-[#F3EBDD] uppercase transition-colors hover:border-[#C6A66B] disabled:opacity-60"
           >
             <RefreshCw className={`h-3 w-3 ${checking ? 'animate-spin' : ''}`} />
             <span>{checking ? 'Checking' : 'Retry'}</span>
           </button>
         </div>
       ) : (
-        <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[#858E7C]/50 bg-[#181A1D]/96 px-4 py-2 text-[#F1F0EA] shadow-lg backdrop-blur-md">
-          <Wifi className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.8} />
+        <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-[#C6A66B]/45 bg-[#12382E]/96 px-4 py-2 text-[#F3EBDD] shadow-lg backdrop-blur-md">
+          <Wifi className="h-3.5 w-3.5 text-[#C6A66B]" strokeWidth={1.8} />
           <span className="font-sans text-xs tracking-wide">Connection restored</span>
         </div>
       )}

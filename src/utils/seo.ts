@@ -47,6 +47,7 @@ export function applyRouteSeo(route: AppRoute) {
 
   document.title = seo.title;
   upsertMeta('name', 'description', seo.description);
+  upsertMeta('name', 'keywords', seo.keywords);
   upsertMeta('name', 'robots', seo.robots);
   upsertCanonical(seo.canonicalUrl);
 

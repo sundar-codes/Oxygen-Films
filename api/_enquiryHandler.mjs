@@ -203,8 +203,8 @@ function buildRowsHtml(rows) {
     .map(
       ([label, val]) => `
         <tr>
-          <td style="padding:11px 14px;border-bottom:1px solid #D7D5CC;color:#777872;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;width:36%;vertical-align:top;">${escapeHtml(label)}</td>
-          <td style="padding:11px 14px;border-bottom:1px solid #D7D5CC;color:#111315;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;vertical-align:top;">${escapeHtml(val)}</td>
+          <td style="padding:11px 14px;border-bottom:1px solid #D8CEBC;color:#435A50;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;width:36%;vertical-align:top;">${escapeHtml(label)}</td>
+          <td style="padding:11px 14px;border-bottom:1px solid #D8CEBC;color:#18251F;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;vertical-align:top;">${escapeHtml(val)}</td>
         </tr>`
     )
     .join('');
@@ -228,21 +228,21 @@ function buildOwnerHtml(data, reference, submittedAtIso) {
 
   return `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px 12px;background:#111315;font-family:Arial,Helvetica,sans-serif;color:#111315;">
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#F1F0EA;border:1px solid #D7D5CC;">
+  <body style="margin:0;padding:24px 12px;background:#12382E;font-family:Arial,Helvetica,sans-serif;color:#18251F;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#F3EBDD;border:1px solid #C6A66B;">
       <tr>
-        <td style="background:#111315;padding:28px 32px;text-align:center;border-bottom:2px solid #858E7C;">
-          <img src="${EMAIL_LOGO_URL}" alt="OXYGEN — Weddings · Films · Stories" width="176" style="display:inline-block;max-width:176px;height:auto;border:0;" />
-          <div style="margin-top:16px;font-size:11px;letter-spacing:0.2em;color:#858E7C;text-transform:uppercase;">New Website Enquiry · ${escapeHtml(reference)}</div>
-          <div style="margin-top:6px;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#F1F0EA;font-weight:400;">${escapeHtml(data.name)} — ${escapeHtml(data.eventType)}</div>
+        <td style="background:#075B43;padding:28px 32px;text-align:center;border-bottom:2px solid #C6A66B;">
+          <img src="${EMAIL_LOGO_URL}" alt="OXYGEN — Weddings · Films · Stories" width="184" style="display:inline-block;max-width:184px;height:auto;border:0;" />
+          <div style="margin-top:16px;font-size:11px;letter-spacing:0.2em;color:#C6A66B;text-transform:uppercase;">New Website Enquiry · ${escapeHtml(reference)}</div>
+          <div style="margin-top:6px;font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#F3EBDD;font-weight:400;">${escapeHtml(data.name)} — ${escapeHtml(data.eventType)}</div>
         </td>
       </tr>
       <tr>
         <td style="padding:28px 28px 24px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#FFFFFF;border:1px solid #D7D5CC;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#FFFFFF;border:1px solid #D8CEBC;">
             ${rows}
           </table>
-          <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#777872;">
+          <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#435A50;">
             Reply directly to this email to respond to ${escapeHtml(data.name)} (${escapeHtml(data.email)}).
           </p>
         </td>
@@ -264,29 +264,29 @@ function buildCustomerHtml(data, reference) {
 
   return `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:28px 12px;background:#F1F0EA;font-family:Arial,Helvetica,sans-serif;color:#111315;">
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #D7D5CC;">
+  <body style="margin:0;padding:28px 12px;background:#F3EBDD;font-family:Arial,Helvetica,sans-serif;color:#18251F;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #D8CEBC;">
       <tr>
-        <td style="background:#111315;padding:30px 32px;text-align:center;">
-          <img src="${EMAIL_LOGO_URL}" alt="OXYGEN — Weddings · Films · Stories" width="184" style="display:inline-block;max-width:184px;height:auto;border:0;" />
+        <td style="background:#075B43;padding:30px 32px;text-align:center;border-bottom:2px solid #C6A66B;">
+          <img src="${EMAIL_LOGO_URL}" alt="OXYGEN — Weddings · Films · Stories" width="192" style="display:inline-block;max-width:192px;height:auto;border:0;" />
         </td>
       </tr>
       <tr>
         <td style="padding:32px 28px;">
-          <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.2em;color:#858E7C;text-transform:uppercase;">Enquiry Reference · ${escapeHtml(reference)}</p>
-          <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;font-weight:400;color:#111315;">
+          <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.2em;color:#075B43;text-transform:uppercase;">Enquiry Reference · ${escapeHtml(reference)}</p>
+          <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;font-weight:400;color:#18251F;">
             Thank you for reaching out, ${escapeHtml(data.name)}.
           </h1>
-          <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#333;">
+          <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#18251F;">
             We have received your wedding photography &amp; film enquiry. Nithesh and our studio team will review your details and get in touch with you shortly. Please note this email confirms receipt of your enquiry only and does not yet confirm a wedding booking.
           </p>
-          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#F7F6F2;border:1px solid #D7D5CC;margin:20px 0;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;background:#F9F5EC;border:1px solid #D8CEBC;margin:20px 0;">
             ${rows}
           </table>
-          <div style="margin-top:24px;padding-top:18px;border-top:1px solid #D7D5CC;font-size:12px;line-height:1.8;color:#777872;">
-            <strong style="color:#111315;letter-spacing:0.08em;text-transform:uppercase;">Oxygen Films</strong><br/>
+          <div style="margin-top:24px;padding-top:18px;border-top:1px solid #D8CEBC;font-size:12px;line-height:1.8;color:#435A50;">
+            <strong style="color:#075B43;letter-spacing:0.08em;text-transform:uppercase;">Oxygen Films</strong><br/>
             ${escapeHtml(STUDIO_ADDRESS)}<br/>
-            Email: <a href="mailto:${STUDIO_EMAIL}" style="color:#111315;text-decoration:underline;">${STUDIO_EMAIL}</a> · WhatsApp / Phone: ${escapeHtml(STUDIO_WHATSAPP)}
+            Email: <a href="mailto:${STUDIO_EMAIL}" style="color:#18251F;text-decoration:underline;">${STUDIO_EMAIL}</a> · WhatsApp / Phone: ${escapeHtml(STUDIO_WHATSAPP)}
           </div>
         </td>
       </tr>

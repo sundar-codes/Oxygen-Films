@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React from 'react';
 
 interface OxygenLogoProps {
   showTagline?: boolean;
@@ -7,115 +7,54 @@ interface OxygenLogoProps {
 }
 
 /**
- * Official locked white OXYGEN Films brand mark (#FFFFFF):
- * - 6-solid-blade curved shutter aperture "O"
- * - Editorial serif "XYGEN" wordmark
- * - "WEDDINGS - FILMS - STORIES" tagline
+ * Official transparent white OXYGEN brand asset (/brand/oxygen-logo-white.png):
+ * - Preserves authentic 6-blade aperture "O", editorial "XYGEN" typography, and centered tagline
+ * - Never stretched, distorted, recolored, or inverted
  */
 export const OxygenLogo: React.FC<OxygenLogoProps> = ({
   showTagline = true,
-  showFilmstrip = false,
   className = '',
 }) => {
-  const maskId = useId();
-  const ink = '#FFFFFF';
-
-  // Center (22, 22), outer radius 20, inner hexagon radius 9.8 rotated 14deg
-  const cx = 22;
-  const cy = 22;
-  const rInner = 9.8;
-  const startDeg = 14;
-  const verts = Array.from({ length: 6 }, (_, k) => {
-    const a = ((startDeg + k * 60) * Math.PI) / 180;
-    return [cx + rInner * Math.cos(a), cy + rInner * Math.sin(a)] as const;
-  });
-
-  const slits = verts.map((v, k) => {
-    const next = verts[(k + 1) % 6];
-    const dx = next[0] - v[0];
-    const dy = next[1] - v[1];
-    const len = Math.hypot(dx, dy) || 1;
-    return {
-      x1: v[0],
-      y1: v[1],
-      x2: v[0] - (dx / len) * 28,
-      y2: v[1] - (dy / len) * 28,
-    };
-  });
-
-  const height = showFilmstrip ? 92 : showTagline ? 58 : 44;
+  const src = showTagline
+    ? '/brand/oxygen-logo-white.png'
+    : '/brand/oxygen-wordmark-white.png';
+  const width = 640;
+  const height = showTagline ? 176 : 122;
 
   return (
-    <svg
-      viewBox={`0 0 264 ${height}`}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`select-none ${className}`}
-      role="img"
-      aria-label="OXYGEN — Weddings - Films - Stories"
-    >
-      <defs>
-        <mask id={maskId}>
-          <rect x="0" y="0" width="48" height="48" fill="black" />
-          <circle cx={cx} cy={cy} r="19.8" fill="white" />
-          <polygon
-            points={verts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' ')}
-            fill="black"
-          />
-          {slits.map((s, idx) => (
-            <line
-              key={idx}
-              x1={s.x1.toFixed(2)}
-              y1={s.y1.toFixed(2)}
-              x2={s.x2.toFixed(2)}
-              y2={s.y2.toFixed(2)}
-              stroke="black"
-              strokeWidth="1.95"
-            />
-          ))}
-        </mask>
-      </defs>
+    <img
+      src={src}
+      alt="OXYGEN — Weddings · Films · Stories"
+      width={width}
+      height={height}
+      decoding="async"
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
+      onContextMenu={(e) => e.preventDefault()}
+      className={`block w-auto max-w-full object-contain select-none ${className}`}
+    />
+  );
+};
 
-      <rect x="0" y="0" width="46" height="46" fill={ink} mask={`url(#${maskId})`} />
+interface OxygenFilmstripProps {
+  className?: string;
+}
 
-      <text
-        x="48"
-        y="37"
-        fill={ink}
-        fontFamily="'Libre Baskerville', 'Cormorant Garamond', Georgia, serif"
-        fontSize="38"
-        fontWeight="400"
-        letterSpacing="6.2"
-      >
-        XYGEN
-      </text>
-
-      {showTagline && (
-        <text
-          x="136"
-          y="54"
-          textAnchor="middle"
-          fill={ink}
-          fillOpacity={0.9}
-          fontFamily="'Libre Baskerville', 'Cormorant Garamond', Georgia, serif"
-          fontSize="8.6"
-          fontWeight="400"
-          letterSpacing="3.4"
-        >
-          WEDDINGS - FILMS - STORIES
-        </text>
-      )}
-
-      {showFilmstrip && (
-        <g stroke={ink} strokeOpacity="0.65" strokeWidth="1" fill="none" strokeLinecap="round">
-          <path d="M 88 68 C 110 78, 152 72, 174 64" />
-          <path d="M 90 73 C 112 83, 154 77, 173 69" />
-          <path d="M 96 88 C 94 79, 126 71, 162 70 C 175 70, 176 79, 160 84 C 139 90, 108 89, 96 88 Z" />
-          <line x1="117" y1="74" x2="119" y2="86" />
-          <line x1="138" y1="72" x2="140" y2="85" />
-          <line x1="156" y1="71" x2="157" y2="83" />
-        </g>
-      )}
-    </svg>
+/**
+ * Authentic white swirling 35mm perforated film-strip motif from the Oxygen Films identity sheet.
+ */
+export const OxygenFilmstrip: React.FC<OxygenFilmstripProps> = ({ className = '' }) => {
+  return (
+    <img
+      src="/brand/oxygen-filmstrip-white.png"
+      alt=""
+      aria-hidden="true"
+      width={374}
+      height={209}
+      decoding="async"
+      draggable={false}
+      onDragStart={(e) => e.preventDefault()}
+      className={`pointer-events-none block h-auto w-auto object-contain select-none ${className}`}
+    />
   );
 };

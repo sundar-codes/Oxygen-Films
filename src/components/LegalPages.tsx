@@ -9,7 +9,7 @@ interface LegalPageProps {
 
 export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
   return (
-    <section className="min-h-screen bg-[#F1F0EA] pt-24 pb-20 text-[#111315] sm:pt-28 sm:pb-24">
+    <section className="min-h-screen bg-[#F3EBDD] pt-24 pb-20 text-[#18251F] sm:pt-28 sm:pb-24">
       <div className="mx-auto max-w-[820px] px-5 sm:px-8">
         <a
           href="/"
@@ -17,25 +17,25 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
             e.preventDefault();
             onNavigate('/');
           }}
-          className="group mb-6 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-[#777872] uppercase transition-colors hover:text-[#111315]"
+          className="group mb-6 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-[#435A50] uppercase transition-colors hover:text-[#075B43]"
         >
-          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
+          <ArrowLeft className="h-3.5 w-3.5 text-[#075B43] transition-transform duration-300 group-hover:-translate-x-1" />
           <span>Home</span>
         </a>
 
-        <p className="font-sans text-[11px] tracking-[0.24em] text-[#777872] uppercase">
+        <p className="font-sans text-[11px] font-medium tracking-[0.24em] text-[#075B43] uppercase">
           Legal · Privacy Policy
         </p>
-        <h1 className="mt-2 font-serif text-4xl leading-[1.1] font-normal text-[#111315] sm:text-5xl">
+        <h1 className="mt-2 font-serif text-4xl leading-[1.1] font-normal text-[#18251F] sm:text-5xl">
           Privacy Policy
         </h1>
-        <p className="mt-3 font-sans text-xs tracking-[0.12em] text-[#777872] uppercase">
+        <p className="mt-3 font-sans text-xs tracking-[0.12em] text-[#435A50] uppercase">
           {STUDIO_INFO.businessName} · {STUDIO_INFO.shortAddress}
         </p>
 
-        <div className="mt-9 space-y-8 border-t border-[#D7D5CC] pt-8 font-sans text-sm leading-relaxed font-light text-[#111315]/85">
+        <div className="mt-9 space-y-8 border-t border-[#D8CEBC] pt-8 font-sans text-sm leading-relaxed font-light text-[#18251F]/88">
           <div>
-            <h2 className="font-serif text-2xl font-normal text-[#111315]">
+            <h2 className="font-serif text-2xl font-normal text-[#18251F]">
               1. Information We Collect
             </h2>
             <p className="mt-2">
@@ -46,7 +46,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           </div>
 
           <div>
-            <h2 className="font-serif text-2xl font-normal text-[#111315]">
+            <h2 className="font-serif text-2xl font-normal text-[#18251F]">
               2. How Your Information Is Used
             </h2>
             <p className="mt-2">
@@ -54,7 +54,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
               confirmation receipt to you and notifying Nithesh at{' '}
               <a
                 href={STUDIO_INFO.emailHref}
-                className="underline decoration-[#858E7C] underline-offset-4"
+                className="underline decoration-[#075B43] underline-offset-4 hover:text-[#075B43]"
               >
                 {STUDIO_INFO.email}
               </a>{' '}
@@ -64,7 +64,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           </div>
 
           <div>
-            <h2 className="font-serif text-2xl font-normal text-[#111315]">
+            <h2 className="font-serif text-2xl font-normal text-[#18251F]">
               3. Data Handling &amp; Service Providers
             </h2>
             <p className="mt-2">
@@ -77,7 +77,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           </div>
 
           <div>
-            <h2 className="font-serif text-2xl font-normal text-[#111315]">
+            <h2 className="font-serif text-2xl font-normal text-[#18251F]">
               4. Photography &amp; Film Rights
             </h2>
             <p className="mt-2">
@@ -88,12 +88,12 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           </div>
 
           <div>
-            <h2 className="font-serif text-2xl font-normal text-[#111315]">5. Studio Contact</h2>
+            <h2 className="font-serif text-2xl font-normal text-[#18251F]">5. Studio Contact</h2>
             <p className="mt-2">
               For privacy questions, corrections, or removal requests, write to{' '}
               <a
                 href={STUDIO_INFO.emailHref}
-                className="underline decoration-[#858E7C] underline-offset-4"
+                className="underline decoration-[#075B43] underline-offset-4 hover:text-[#075B43]"
               >
                 {STUDIO_INFO.email}
               </a>{' '}
@@ -111,7 +111,7 @@ export const CookiePolicyPage: React.FC<LegalPageProps> = ({
   onOpenCookiePreferences,
 }) => {
   return (
-    <section className="min-h-screen bg-[#F1F0EA] pt-24 pb-20 text-[#111315] sm:pt-28 sm:pb-24">
+    <section className="min-h-screen bg-[#F3EBDD] pt-24 pb-20 text-[#18251F] sm:pt-28 sm:pb-24">
       <div className="mx-auto max-w-[820px] px-5 sm:px-8">
         <a
           href="/"
@@ -119,25 +119,25 @@ export const CookiePolicyPage: React.FC<LegalPageProps> = ({
             e.preventDefault();
             onNavigate('/');
           }}
-          className="group mb-6 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-[#777872] uppercase transition-colors hover:text-[#111315]"
+          className="group mb-6 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-[#435A50] uppercase transition-colors hover:text-[#075B43]"
         >
-          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
+          <ArrowLeft className="h-3.5 w-3.5 text-[#075B43] transition-transform duration-300 group-hover:-translate-x-1" />
           <span>Home</span>
         </a>
 
-        <p className="font-sans text-[11px] tracking-[0.24em] text-[#777872] uppercase">
+        <p className="font-sans text-[11px] font-medium tracking-[0.24em] text-[#075B43] uppercase">
           Legal · Cookie Policy
         </p>
-        <h1 className="mt-2 font-serif text-4xl leading-[1.1] font-normal text-[#111315] sm:text-5xl">
+        <h1 className="mt-2 font-serif text-4xl leading-[1.1] font-normal text-[#18251F] sm:text-5xl">
           Cookie Policy
         </h1>
-        <p className="mt-3 font-sans text-xs tracking-[0.12em] text-[#777872] uppercase">
+        <p className="mt-3 font-sans text-xs tracking-[0.12em] text-[#435A50] uppercase">
           Transparent browser storage · Zero ad tracking
         </p>
 
-        <div className="mt-9 space-y-8 border-t border-[#D7D5CC] pt-8 font-sans text-sm leading-relaxed font-light text-[#111315]/85">
+        <div className="mt-9 space-y-8 border-t border-[#D8CEBC] pt-8 font-sans text-sm leading-relaxed font-light text-[#18251F]/88">
           <div>
-            <h2 className="font-serif text-2xl font-normal text-[#111315]">
+            <h2 className="font-serif text-2xl font-normal text-[#18251F]">
               1. Minimal Local Browser Storage
             </h2>
             <p className="mt-2">
@@ -147,18 +147,18 @@ export const CookiePolicyPage: React.FC<LegalPageProps> = ({
             </p>
             <ul className="mt-3 list-disc space-y-2 pl-5">
               <li>
-                <strong className="font-medium text-[#111315]">Session Storage:</strong> remembers
+                <strong className="font-medium text-[#18251F]">Session Storage:</strong> remembers
                 whether the opening aperture reveal has played once during your current visit.
               </li>
               <li>
-                <strong className="font-medium text-[#111315]">Local Storage:</strong> stores your
+                <strong className="font-medium text-[#18251F]">Local Storage:</strong> stores your
                 privacy and screening-room preference state locally on your device.
               </li>
             </ul>
           </div>
 
           <div>
-            <h2 className="font-serif text-2xl font-normal text-[#111315]">
+            <h2 className="font-serif text-2xl font-normal text-[#18251F]">
               2. Managing Your Preferences
             </h2>
             <p className="mt-2">
@@ -170,9 +170,9 @@ export const CookiePolicyPage: React.FC<LegalPageProps> = ({
               <button
                 type="button"
                 onClick={onOpenCookiePreferences}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3 font-sans text-xs font-medium tracking-[0.16em] text-[#F1F0EA] uppercase transition-colors hover:bg-[#858E7C]"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#075B43] px-6 py-3 font-sans text-xs font-medium tracking-[0.16em] text-[#F3EBDD] uppercase transition-colors hover:bg-[#12382E]"
               >
-                <ShieldCheck className="h-4 w-4 text-[#858E7C]" />
+                <ShieldCheck className="h-4 w-4 text-[#C6A66B]" />
                 <span>Manage Cookie Preferences</span>
               </button>
             )}

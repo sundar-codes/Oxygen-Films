@@ -164,7 +164,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#111315] text-[#F1F0EA] selection:bg-[#858E7C] selection:text-[#F1F0EA]">
+      <div className="min-h-screen bg-[#12382E] text-[#F3EBDD] selection:bg-[#075B43] selection:text-[#F3EBDD]">
         {route.kind === 'home' && (
           <IntroCurtain onRevealStart={() => setIntroReady(true)} />
         )}
@@ -181,7 +181,7 @@ export function App() {
               fallback={
                 <div
                   className={`min-h-[75vh] w-full ${
-                    onLightSurface ? 'bg-[#F1F0EA]' : 'bg-[#111315]'
+                    onLightSurface ? 'bg-[#F3EBDD]' : 'bg-[#12382E]'
                   }`}
                 />
               }

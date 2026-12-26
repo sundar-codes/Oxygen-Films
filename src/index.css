@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-charcoal: #111315;
-  --color-charcoal-soft: #181A1D;
-  --color-ivory: #F1F0EA;
-  --color-ivory-paper: #F7F6F2;
-  --color-stone: #D7D5CC;
-  --color-sage: #858E7C;
-  --color-graphite: #777872;
+  --color-forest: #075B43;
+  --color-evergreen: #12382E;
+  --color-ivory: #F3EBDD;
+  --color-ivory-paper: #F9F5EC;
+  --color-champagne: #C6A66B;
+  --color-muted-green: #789487;
+  --color-dark-ink: #18251F;
+  --color-stone: #D8CEBC;
 
   --font-serif: "Cormorant Garamond", "Libre Baskerville", Georgia, serif;
   --font-brand: "Libre Baskerville", Georgia, serif;
@@ -16,21 +17,21 @@
 
 @layer base {
   html {
-    background-color: #111315;
-    color: #F1F0EA;
+    background-color: #12382E;
+    color: #F3EBDD;
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     scroll-behavior: smooth;
   }
 
   body {
     overflow-x: clip;
-    background-color: #111315;
-    color: #F1F0EA;
+    background-color: #12382E;
+    color: #F3EBDD;
   }
 
   ::selection {
-    background-color: #858E7C;
-    color: #F1F0EA;
+    background-color: #075B43;
+    color: #F3EBDD;
   }
 }
 
@@ -40,16 +41,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #111315;
+  background: #12382E;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #777872;
+  background: #789487;
   border-radius: 9999px;
 }
 
 .film-grain {
-  background-image: radial-gradient(rgba(241, 240, 234, 0.06) 1px, transparent 0);
+  background-image: radial-gradient(rgba(243, 235, 221, 0.055) 1px, transparent 0);
   background-size: 3px 3px;
 }
 
@@ -70,7 +71,7 @@
 }
 
 :focus-visible {
-  outline: 2px solid #858E7C;
+  outline: 2px solid #C6A66B;
   outline-offset: 3px;
 }
 

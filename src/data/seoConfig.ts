@@ -16,6 +16,7 @@ export type AppRoute =
 export interface RouteSeoData {
   title: string;
   description: string;
+  keywords: string;
   canonicalUrl: string;
   ogImage: string;
   robots: string;
@@ -59,11 +60,12 @@ const localBusinessSchema = () => ({
   telephone: '+91-97503-82024',
   sameAs: [STUDIO_INFO.instagramUrl],
   knowsAbout: [
-    'Wedding Photography in Coimbatore',
+    'Wedding Photographer in Coimbatore',
     'Wedding Cinematography in Coimbatore',
-    'Wedding Films in Coimbatore',
+    'Wedding Films Coimbatore',
+    'Pre-Wedding Photography Coimbatore',
+    'Wedding Photography Tamil Nadu',
     'Candid Wedding Photography',
-    'Pre-Wedding Shoots',
     'Engagement Photography',
     'Reception Coverage',
     'Family Portraits',
@@ -76,7 +78,7 @@ const organizationSchema = () => ({
   '@id': `${STUDIO_INFO.siteUrl}/#organization`,
   name: STUDIO_INFO.businessName,
   url: STUDIO_INFO.siteUrl,
-  logo: absoluteUrl('/favicon.svg'),
+  logo: absoluteUrl('/brand/oxygen-logo-white.png'),
   founder: {
     '@type': 'Person',
     name: STUDIO_INFO.owner,
@@ -114,7 +116,9 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
       return {
         title: 'Oxygen Films | Wedding Photography & Cinematography in Coimbatore',
         description:
-          'Oxygen Films by Nithesh is a wedding photography and cinematography studio in R.S. Puram, Coimbatore, crafting natural-light wedding albums and documentary wedding films.',
+          'Oxygen Films by Nithesh is a wedding photographer and cinematography studio in R.S. Puram, Coimbatore, Tamil Nadu, crafting natural-light wedding albums and documentary wedding films.',
+        keywords:
+          'Wedding Photographer in Coimbatore, Wedding Cinematography in Coimbatore, Wedding Films Coimbatore, Pre-Wedding Photography Coimbatore, Wedding Photography Tamil Nadu, Oxygen Films',
         canonicalUrl: absoluteUrl('/'),
         ogImage: DEFAULT_OG_IMAGE,
         robots: 'index, follow',
@@ -124,7 +128,9 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
     case 'collections':
       return {
         title: 'Wedding Photography Collections | Oxygen Films Coimbatore',
-        description: `Browse all ${DRIVE_STATS.totalPhotoFolders} original wedding photography collections (${DRIVE_STATS.totalPhotos} photographs) including Wedding, Christian Wedding, Engagement, Pre-Wedding, Reception, and Family Portraits in Coimbatore.`,
+        description: `Browse all ${DRIVE_STATS.totalPhotoFolders} original wedding photography collections (${DRIVE_STATS.totalPhotos} photographs) including Wedding, Christian Wedding, Reception, Pre-Wedding, Engagement, and Family Portraits in Coimbatore, Tamil Nadu.`,
+        keywords:
+          'Wedding Photographer in Coimbatore, Wedding Photography Collections Coimbatore, Pre-Wedding Photography Coimbatore, Christian Wedding Photography Coimbatore, Wedding Photography Tamil Nadu',
         canonicalUrl: absoluteUrl('/collections'),
         ogImage: absoluteUrl(
           WEDDING_COLLECTIONS[0]?.photos[WEDDING_COLLECTIONS[0].initialCoverIndex]?.src ??
@@ -161,7 +167,8 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
       const cover = col.photos[col.initialCoverIndex] ?? col.photos[0];
       return {
         title: `${col.displayTitle} Photography Collection | Oxygen Films Coimbatore`,
-        description: `${col.displayTitle} photography collection (${col.count} photographs) by Oxygen Films in Coimbatore — ${col.subtitle}.`,
+        description: `${col.displayTitle} photography collection (${col.count} photographs) by Oxygen Films in Coimbatore, Tamil Nadu — ${col.subtitle}.`,
+        keywords: `${col.displayTitle} Photography Coimbatore, Wedding Photographer in Coimbatore, Wedding Photography Tamil Nadu, Oxygen Films`,
         canonicalUrl: absoluteUrl(`/collections/${col.id}`),
         ogImage: cover ? absoluteUrl(cover.src) : DEFAULT_OG_IMAGE,
         robots: 'index, follow',
@@ -186,7 +193,9 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
     case 'films':
       return {
         title: 'Wedding Films & Cinematography | Oxygen Films Coimbatore',
-        description: `Watch ${DRIVE_FILMS.length} cinematic wedding films, pre-wedding films, and engagement stories captured by Nithesh at Oxygen Films in Coimbatore.`,
+        description: `Watch ${DRIVE_FILMS.length} cinematic wedding films, pre-wedding films, and engagement stories captured by Nithesh at Oxygen Films in Coimbatore, Tamil Nadu.`,
+        keywords:
+          'Wedding Films Coimbatore, Wedding Cinematography in Coimbatore, Pre-Wedding Films Tamil Nadu, Oxygen Films',
         canonicalUrl: absoluteUrl('/films'),
         ogImage: DRIVE_FILMS[0]?.poster ? absoluteUrl(DRIVE_FILMS[0].poster) : DEFAULT_OG_IMAGE,
         robots: 'index, follow',
@@ -223,7 +232,9 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
       return {
         title: 'About Nithesh & Oxygen Films | R.S. Puram, Coimbatore',
         description:
-          'Founded by Nithesh in R.S. Puram, Coimbatore, Oxygen Films creates timeless wedding photography, pre-wedding stories, and documentary wedding cinema.',
+          'Founded by Nithesh in R.S. Puram, Coimbatore, Oxygen Films creates natural-light wedding photography, pre-wedding stories, and documentary wedding cinema across Tamil Nadu.',
+        keywords:
+          'Oxygen Films Coimbatore, Nithesh Wedding Photographer, R.S. Puram Wedding Studio, Wedding Photography Tamil Nadu',
         canonicalUrl: absoluteUrl('/about'),
         ogImage: DEFAULT_OG_IMAGE,
         robots: 'index, follow',
@@ -246,7 +257,9 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
       return {
         title: 'Enquire & Book | Oxygen Films Wedding Studio Coimbatore',
         description:
-          'Contact Oxygen Films in R.S. Puram, Coimbatore to check wedding photography and cinematography availability with Nithesh.',
+          'Contact Oxygen Films in R.S. Puram, Coimbatore to check wedding photography and cinematography availability with Nithesh across Tamil Nadu & India.',
+        keywords:
+          'Book Wedding Photographer in Coimbatore, Wedding Cinematography Enquiry Coimbatore, Oxygen Films Contact',
         canonicalUrl: absoluteUrl('/enquiry'),
         ogImage: DEFAULT_OG_IMAGE,
         robots: 'index, follow',
@@ -270,6 +283,7 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
         title: 'Privacy Policy | Oxygen Films Coimbatore',
         description:
           'Privacy Policy explaining how Oxygen Films in Coimbatore handles wedding enquiry contact details transparently.',
+        keywords: 'Oxygen Films Privacy Policy, Coimbatore Wedding Studio',
         canonicalUrl: absoluteUrl('/privacy-policy'),
         ogImage: DEFAULT_OG_IMAGE,
         robots: 'index, follow',
@@ -286,6 +300,7 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
         title: 'Cookie Policy | Oxygen Films Coimbatore',
         description:
           'Cookie Policy and local storage disclosures for the Oxygen Films website.',
+        keywords: 'Oxygen Films Cookie Policy, Coimbatore Wedding Studio',
         canonicalUrl: absoluteUrl('/cookie-policy'),
         ogImage: DEFAULT_OG_IMAGE,
         robots: 'index, follow',
@@ -301,6 +316,7 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
       return {
         title: 'Service Interrupted (500) | Oxygen Films Coimbatore',
         description: 'A temporary server interruption occurred on Oxygen Films.',
+        keywords: 'Oxygen Films Coimbatore',
         canonicalUrl: absoluteUrl('/'),
         ogImage: DEFAULT_OG_IMAGE,
         robots: 'noindex, nofollow',
@@ -312,6 +328,7 @@ export function getRouteSeoData(route: AppRoute): RouteSeoData {
       return {
         title: 'Page Not Found | Oxygen Films Coimbatore',
         description: 'The requested page or collection on Oxygen Films could not be found.',
+        keywords: 'Oxygen Films Coimbatore',
         canonicalUrl: absoluteUrl('/'),
         ogImage: DEFAULT_OG_IMAGE,
         robots: 'noindex, nofollow',

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { OxygenLogo } from './OxygenLogo';
+import { OxygenFilmstrip, OxygenLogo } from './OxygenLogo';
 
 interface IntroCurtainProps {
   onRevealStart?: () => void;
@@ -10,10 +10,10 @@ interface IntroCurtainProps {
 const SESSION_KEY = 'oxygen_shutter_seen';
 
 /**
- * Signature Camera Shutter Reveal:
+ * Signature Camera Aperture Reveal:
  * - Plays once per browser session (respects prefers-reduced-motion)
- * - Displays OXYGEN aperture logo on Midnight Black (#0B0B0D)
- * - Dilates a 6-blade iris & circular clip-path outward to reveal the actual Hero photograph underneath
+ * - Displays original white OXYGEN aperture logo & swirling film-strip on Forest Green (#075B43 / #12382E)
+ * - Expands outward smoothly to reveal the Hero photograph underneath
  */
 export const IntroCurtain: React.FC<IntroCurtainProps> = ({
   onRevealStart,
@@ -47,7 +47,7 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
     const openTimer = window.setTimeout(() => {
       setPhase('opening');
       onRevealStart?.();
-    }, 300);
+    }, 320);
 
     const doneTimer = window.setTimeout(() => {
       setPhase('done');
@@ -70,57 +70,57 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
           className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
           aria-hidden="true"
         >
-          {/* Expanding circular aperture curtain revealing Hero directly behind it */}
+          {/* Forest Green studio surround echoing the official Oxygen brand identity */}
           <motion.div
-            initial={{ clipPath: 'circle(0% at 50% 50%)' }}
-            animate={{
-              clipPath:
-                phase === 'opening'
-                  ? 'circle(125% at 50% 50%)'
-                  : 'circle(0% at 50% 50%)',
-            }}
-            transition={{ duration: 0.9, ease: [0.65, 0, 0.25, 1] }}
-            className="absolute inset-0"
-          />
-
-          {/* Deep Charcoal shutter surround with rotating 6-blade iris opening */}
-          <motion.div
-            initial={{ opacity: 1, scale: 1, rotate: 0 }}
+            initial={{ opacity: 1, scale: 1 }}
             animate={
               phase === 'opening'
-                ? { opacity: 0, scale: 2.35, rotate: 42 }
-                : { opacity: 1, scale: 1, rotate: 0 }
+                ? { opacity: 0, scale: 1.08 }
+                : { opacity: 1, scale: 1 }
             }
-            transition={{ duration: 0.92, ease: [0.65, 0, 0.25, 1] }}
-            className="relative flex h-[220vmax] w-[220vmax] items-center justify-center bg-[#111315]"
+            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              background: 'radial-gradient(circle at 50% 42%, #075B43 0%, #12382E 78%)',
+            }}
+            className="relative flex h-full w-full items-center justify-center"
           >
-            {/* Understated Stone Grey aperture ring */}
+            <div className="film-grain pointer-events-none absolute inset-0 opacity-35" />
+
+            {/* Subtle warm champagne-ivory iris ring */}
             <svg
-              viewBox="0 0 200 200"
-              className="h-64 w-64 text-[#D7D5CC]/25 sm:h-80 sm:w-80"
+              viewBox="0 0 240 240"
+              className="h-64 w-64 text-[#C6A66B]/22 sm:h-88 sm:w-88"
               fill="none"
             >
-              <circle cx="100" cy="100" r="88" stroke="currentColor" strokeWidth="0.7" />
-              <circle cx="100" cy="100" r="64" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 5" />
+              <circle cx="120" cy="120" r="106" stroke="currentColor" strokeWidth="0.7" />
+              <circle cx="120" cy="120" r="80" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 6" />
             </svg>
+
+            {/* Anchored swirling 35mm film-strip artwork bottom center */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={
+                phase === 'opening' ? { opacity: 0, y: 20 } : { opacity: 0.92, y: 0 }
+              }
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-x-0 bottom-0 flex justify-center"
+            >
+              <OxygenFilmstrip className="w-44 sm:w-56" />
+            </motion.div>
           </motion.div>
 
-          {/* Centered Oxygen Aperture Logo fading cleanly as shutter opens */}
+          {/* Centered transparent white Oxygen Aperture Logo lockup */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={
               phase === 'opening'
-                ? { opacity: 0, scale: 1.05 }
+                ? { opacity: 0, scale: 1.04 }
                 : { opacity: 1, scale: 1 }
             }
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="absolute z-10 px-6"
           >
-            <OxygenLogo
-              showTagline
-              showFilmstrip
-              className="h-24 w-auto sm:h-28"
-            />
+            <OxygenLogo showTagline className="h-16 w-auto sm:h-24" />
           </motion.div>
         </motion.div>
       )}

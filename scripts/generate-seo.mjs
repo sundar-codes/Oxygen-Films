@@ -72,11 +72,12 @@ const localBusinessSchema = {
   telephone: STUDIO_TELEPHONE,
   sameAs: [INSTAGRAM_URL],
   knowsAbout: [
-    'Wedding Photography in Coimbatore',
+    'Wedding Photographer in Coimbatore',
     'Wedding Cinematography in Coimbatore',
-    'Wedding Films in Coimbatore',
+    'Wedding Films Coimbatore',
+    'Pre-Wedding Photography Coimbatore',
+    'Wedding Photography Tamil Nadu',
     'Candid Wedding Photography',
-    'Pre-Wedding Shoots',
     'Engagement Photography',
     'Reception Coverage',
     'Family Portraits',
@@ -89,7 +90,7 @@ const organizationSchema = {
   '@id': `${SITE_URL}/#organization`,
   name: STUDIO_NAME,
   url: SITE_URL,
-  logo: absUrl('/favicon.svg'),
+  logo: absUrl('/brand/oxygen-logo-white.png'),
   founder: { '@type': 'Person', name: OWNER },
   email: STUDIO_EMAIL,
   telephone: STUDIO_TELEPHONE,
@@ -123,7 +124,9 @@ const routes = [
     changefreq: 'weekly',
     title: 'Oxygen Films | Wedding Photography & Cinematography in Coimbatore',
     description:
-      'Oxygen Films by Nithesh is a wedding photography and cinematography studio in R.S. Puram, Coimbatore, crafting natural-light wedding albums and documentary wedding films.',
+      'Oxygen Films by Nithesh is a wedding photographer and cinematography studio in R.S. Puram, Coimbatore, Tamil Nadu, crafting natural-light wedding albums and documentary wedding films.',
+    keywords:
+      'Wedding Photographer in Coimbatore, Wedding Cinematography in Coimbatore, Wedding Films Coimbatore, Pre-Wedding Photography Coimbatore, Wedding Photography Tamil Nadu, Oxygen Films',
     ogImage: DEFAULT_IMAGE,
     jsonLd: [localBusinessSchema, organizationSchema, websiteSchema],
     bodyHtml: `
@@ -141,7 +144,9 @@ const routes = [
     priority: '0.9',
     changefreq: 'weekly',
     title: 'Wedding Photography Collections | Oxygen Films Coimbatore',
-    description: `Browse all ${collections.length} original wedding photography collections including Wedding, Christian Wedding, Engagement, Pre-Wedding, Reception, and Family Portraits in Coimbatore.`,
+    description: `Browse all ${collections.length} original wedding photography collections including Wedding, Christian Wedding, Reception, Pre-Wedding, Engagement, and Family Portraits in Coimbatore, Tamil Nadu.`,
+    keywords:
+      'Wedding Photographer in Coimbatore, Wedding Photography Collections Coimbatore, Pre-Wedding Photography Coimbatore, Wedding Photography Tamil Nadu',
     ogImage: DEFAULT_IMAGE,
     jsonLd: [
       localBusinessSchema,
@@ -170,7 +175,8 @@ const routes = [
       priority: '0.8',
       changefreq: 'monthly',
       title: `${c.displayTitle} Photography Collection | Oxygen Films Coimbatore`,
-      description: `${c.displayTitle} photography collection (${c.count} photographs) by Oxygen Films in Coimbatore — ${c.subtitle}.`,
+      description: `${c.displayTitle} photography collection (${c.count} photographs) by Oxygen Films in Coimbatore, Tamil Nadu — ${c.subtitle}.`,
+      keywords: `${c.displayTitle} Photography Coimbatore, Wedding Photographer in Coimbatore, Wedding Photography Tamil Nadu, Oxygen Films`,
       ogImage: cover ? absUrl(cover.src) : DEFAULT_IMAGE,
       jsonLd: [
         breadcrumb([
@@ -200,7 +206,9 @@ const routes = [
     priority: '0.9',
     changefreq: 'weekly',
     title: 'Wedding Films & Cinematography | Oxygen Films Coimbatore',
-    description: `Watch ${films.length} cinematic wedding films, pre-wedding films, and engagement stories captured by Nithesh at Oxygen Films in Coimbatore.`,
+    description: `Watch ${films.length} cinematic wedding films, pre-wedding films, and engagement stories captured by Nithesh at Oxygen Films in Coimbatore, Tamil Nadu.`,
+    keywords:
+      'Wedding Films Coimbatore, Wedding Cinematography in Coimbatore, Pre-Wedding Films Tamil Nadu, Oxygen Films',
     ogImage: films[0]?.poster ? absUrl(films[0].poster) : DEFAULT_IMAGE,
     jsonLd: [
       localBusinessSchema,
@@ -223,7 +231,9 @@ const routes = [
     changefreq: 'monthly',
     title: 'About Nithesh & Oxygen Films | R.S. Puram, Coimbatore',
     description:
-      'Founded by Nithesh in R.S. Puram, Coimbatore, Oxygen Films creates natural-light wedding photography and documentary wedding films across South India.',
+      'Founded by Nithesh in R.S. Puram, Coimbatore, Oxygen Films creates natural-light wedding photography and documentary wedding films across Tamil Nadu.',
+    keywords:
+      'Oxygen Films Coimbatore, Nithesh Wedding Photographer, R.S. Puram Wedding Studio, Wedding Photography Tamil Nadu',
     ogImage: DEFAULT_IMAGE,
     jsonLd: [
       localBusinessSchema,
@@ -255,7 +265,9 @@ const routes = [
     changefreq: 'monthly',
     title: 'Enquire & Book | Oxygen Films Wedding Studio Coimbatore',
     description:
-      'Contact Oxygen Films in R.S. Puram, Coimbatore to enquire with Nithesh about wedding photography and cinematography availability.',
+      'Contact Oxygen Films in R.S. Puram, Coimbatore to enquire with Nithesh about wedding photography and cinematography availability across Tamil Nadu & India.',
+    keywords:
+      'Book Wedding Photographer in Coimbatore, Wedding Cinematography Enquiry Coimbatore, Oxygen Films Contact',
     ogImage: DEFAULT_IMAGE,
     jsonLd: [
       localBusinessSchema,
@@ -336,6 +348,12 @@ function buildRouteHtml(route) {
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
     `<meta name="description" content="${esc(route.description)}" />`
   );
+  if (route.keywords) {
+    html = html.replace(
+      /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/,
+      `<meta name="keywords" content="${esc(route.keywords)}" />`
+    );
+  }
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/,
     `<link rel="canonical" href="${esc(canonical)}" />`

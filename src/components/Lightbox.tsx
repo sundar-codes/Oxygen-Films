@@ -149,19 +149,19 @@ export const Lightbox: React.FC<LightboxProps> = ({
           transition={{ duration: 0.25 }}
           onClick={onClose}
           onContextMenu={(e) => e.preventDefault()}
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#111315]/97 p-4 text-[#F1F0EA] backdrop-blur-md select-none sm:p-7"
+          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#0B221C]/97 p-4 text-[#F3EBDD] backdrop-blur-md select-none sm:p-7"
         >
           {/* Header Bar */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="mx-auto flex w-full max-w-[1380px] items-center justify-between border-b border-[#D7D5CC]/15 pb-3"
+            className="mx-auto flex w-full max-w-[1380px] items-center justify-between border-b border-[#C6A66B]/20 pb-3"
           >
             <div className="flex items-center gap-3 sm:gap-4">
-              <span className="font-sans text-xs tracking-[0.2em] text-[#858E7C] tabular-nums">
+              <span className="font-sans text-xs tracking-[0.2em] text-[#C6A66B] tabular-nums">
                 {String(activeIndex + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
               </span>
-              <span className="h-3 w-px bg-[#D7D5CC]/25" />
-              <span className="font-sans text-xs tracking-[0.16em] text-[#F1F0EA] uppercase">
+              <span className="h-3 w-px bg-[#C6A66B]/30" />
+              <span className="font-sans text-xs tracking-[0.16em] text-[#F3EBDD] uppercase">
                 {collectionLabel}
               </span>
             </div>
@@ -171,7 +171,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 type="button"
                 onClick={toggleZoom}
                 aria-label={zoomed ? 'Reset zoom' : 'Zoom in photograph'}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D7D5CC]/25 text-[#F1F0EA] transition-colors hover:border-[#F1F0EA]"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F3EBDD]/30 bg-[#075B43]/60 text-[#F3EBDD] transition-colors hover:border-[#C6A66B]"
               >
                 {zoomed ? (
                   <ZoomOut className="h-4 w-4" strokeWidth={1.6} />
@@ -184,7 +184,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close gallery viewer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D7D5CC]/25 text-[#F1F0EA] transition-colors hover:border-[#F1F0EA]"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F3EBDD]/30 bg-[#075B43]/60 text-[#F3EBDD] transition-colors hover:border-[#C6A66B]"
               >
                 <X className="h-4 w-4" strokeWidth={1.6} />
               </button>
@@ -265,7 +265,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
               type="button"
               onClick={() => onSelect((activeIndex - 1 + photos.length) % photos.length)}
               aria-label="Previous photograph"
-              className="absolute left-0 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#D7D5CC]/25 bg-[#111315]/80 text-[#F1F0EA] transition-colors hover:border-[#F1F0EA] sm:left-2 sm:h-11 sm:w-11"
+              className="absolute left-0 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#F3EBDD]/28 bg-[#12382E]/85 text-[#F3EBDD] transition-colors hover:border-[#C6A66B] sm:left-2 sm:h-11 sm:w-11"
             >
               <ChevronLeft className="h-5 w-5" strokeWidth={1.6} />
             </button>
@@ -280,9 +280,9 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 className="flex max-h-full max-w-full flex-col items-center justify-center px-11 sm:px-16"
               >
                 {imgError ? (
-                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#D7D5CC]/20 bg-[#181A1D] px-8 py-12 text-center">
-                    <ImageOff className="h-7 w-7 text-[#858E7C]" strokeWidth={1.4} />
-                    <p className="font-sans text-xs font-light text-[#D7D5CC]">
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[#C6A66B]/25 bg-[#12382E] px-8 py-12 text-center">
+                    <ImageOff className="h-7 w-7 text-[#C6A66B]" strokeWidth={1.4} />
+                    <p className="font-sans text-xs font-light text-[#C6D4CC]">
                       This photograph could not be loaded right now.
                     </p>
                     <button
@@ -291,7 +291,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                         setImgError(false);
                         setRetryCount((c) => c + 1);
                       }}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#D7D5CC]/35 px-4 py-2 font-sans text-[11px] tracking-[0.16em] text-[#F1F0EA] uppercase hover:bg-[#F1F0EA] hover:text-[#111315]"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#C6A66B]/40 bg-[#075B43] px-4 py-2 font-sans text-[11px] tracking-[0.16em] text-[#F3EBDD] uppercase hover:bg-[#F3EBDD] hover:text-[#18251F]"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                       <span>Try Again</span>
@@ -376,7 +376,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                   </div>
                 )}
 
-                <figcaption className="mt-3 text-center font-sans text-xs tracking-[0.16em] text-[#777872]">
+                <figcaption className="mt-3 text-center font-sans text-xs tracking-[0.16em] text-[#C6D4CC]">
                   Click to view · Pinch to zoom
                 </figcaption>
               </motion.figure>
@@ -386,7 +386,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
               type="button"
               onClick={() => onSelect((activeIndex + 1) % photos.length)}
               aria-label="Next photograph"
-              className="absolute right-0 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#D7D5CC]/25 bg-[#111315]/80 text-[#F1F0EA] transition-colors hover:border-[#F1F0EA] sm:right-2 sm:h-11 sm:w-11"
+              className="absolute right-0 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#F3EBDD]/28 bg-[#12382E]/85 text-[#F3EBDD] transition-colors hover:border-[#C6A66B] sm:right-2 sm:h-11 sm:w-11"
             >
               <ChevronRight className="h-5 w-5" strokeWidth={1.6} />
             </button>
@@ -395,7 +395,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
           {/* Clean Thumbnail Strip */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="mx-auto flex w-full max-w-[1200px] items-center gap-2 overflow-x-auto border-t border-[#D7D5CC]/15 pt-3 pb-1"
+            className="mx-auto flex w-full max-w-[1200px] items-center gap-2 overflow-x-auto border-t border-[#C6A66B]/20 pt-3 pb-1"
           >
             {photos.map((item, idx) => (
               <button
@@ -403,9 +403,9 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 type="button"
                 onClick={() => onSelect(idx)}
                 aria-label={`View photograph ${idx + 1}`}
-                className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border bg-[#181A1D] transition-all duration-200 ${
+                className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border bg-[#12382E] transition-all duration-200 ${
                   idx === activeIndex
-                    ? 'scale-105 border-[#F1F0EA] opacity-100'
+                    ? 'scale-105 border-[#C6A66B] opacity-100'
                     : 'border-transparent opacity-45 hover:opacity-85'
                 }`}
               >

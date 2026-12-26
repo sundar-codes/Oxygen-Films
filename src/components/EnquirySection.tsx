@@ -33,7 +33,7 @@ const INITIAL_FORM: EnquiryPayload = {
 };
 
 const FIELD_CLASSES =
-  'w-full rounded-xl border bg-[#F1F0EA] px-4 py-3 font-sans text-sm text-[#111315] placeholder:text-[#777872]/80 transition-colors focus:border-[#111315] focus:outline-none';
+  'w-full rounded-xl border bg-[#F9F5EC] px-4 py-3 font-sans text-sm text-[#18251F] placeholder:text-[#435A50]/65 transition-colors focus:border-[#075B43] focus:outline-none';
 
 const buildPayloadSignature = (p: EnquiryPayload) =>
   `${p.email}|${p.phone}|${p.eventType}|${p.location}`;
@@ -200,7 +200,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
   return (
     <section
       id="enquiry"
-      className={`border-t border-[#D7D5CC] bg-[#F7F6F2] text-[#111315] ${
+      className={`border-t border-[#D8CEBC] bg-[#F9F5EC] text-[#18251F] ${
         isPage ? 'min-h-screen pt-24 pb-20 sm:pt-28 sm:pb-24' : 'py-16 sm:py-22'
       }`}
     >
@@ -212,25 +212,25 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="group mb-5 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-[#777872] uppercase transition-colors hover:text-[#111315]"
+            className="group mb-5 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-[#435A50] uppercase transition-colors hover:text-[#075B43]"
           >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
+            <ArrowLeft className="h-3.5 w-3.5 text-[#075B43] transition-transform duration-300 group-hover:-translate-x-1" />
             <span>Home</span>
           </a>
         )}
 
         {/* Header */}
-        <div className="flex flex-col justify-between gap-5 border-b border-[#D7D5CC] pb-7 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-5 border-b border-[#D8CEBC] pb-7 lg:flex-row lg:items-end">
           <div>
-            <p className="font-sans text-[11px] tracking-[0.24em] text-[#777872] uppercase">
+            <p className="font-sans text-[11px] font-medium tracking-[0.24em] text-[#075B43] uppercase">
               {isPage ? 'Enquire · Coimbatore' : '04 · Enquiry'}
             </p>
             {isPage ? (
-              <h1 className="mt-2 font-serif text-4xl leading-[1.08] font-normal text-[#111315] sm:text-5xl">
+              <h1 className="mt-2 font-serif text-4xl leading-[1.08] font-normal text-[#18251F] sm:text-5xl">
                 Let's create something unforgettable.
               </h1>
             ) : (
-              <h2 className="mt-2 font-serif text-4xl leading-[1.08] font-normal text-[#111315] sm:text-5xl">
+              <h2 className="mt-2 font-serif text-4xl leading-[1.08] font-normal text-[#18251F] sm:text-5xl">
                 Let's create something unforgettable.
               </h2>
             )}
@@ -241,28 +241,28 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               href={STUDIO_INFO.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.08em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
+              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.08em] text-[#18251F] underline decoration-[#C6A66B] underline-offset-4 transition-colors hover:text-[#075B43]"
             >
-              <MapPin className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.7} />
+              <MapPin className="h-3.5 w-3.5 text-[#075B43]" strokeWidth={1.7} />
               <span>R.S. Puram, Coimbatore</span>
-              <ExternalLink className="h-3 w-3 text-[#777872]" />
+              <ExternalLink className="h-3 w-3 text-[#435A50]" />
             </a>
 
             <a
               href={STUDIO_INFO.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.08em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
+              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.08em] text-[#18251F] underline decoration-[#D8CEBC] underline-offset-4 transition-colors hover:text-[#075B43]"
             >
-              <Instagram className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <Instagram className="h-3.5 w-3.5 text-[#075B43]" strokeWidth={1.7} />
               <span>{STUDIO_INFO.instagramHandle}</span>
             </a>
 
             <a
               href={STUDIO_INFO.emailHref}
-              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.05em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
+              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.05em] text-[#18251F] underline decoration-[#D8CEBC] underline-offset-4 transition-colors hover:text-[#075B43]"
             >
-              <Mail className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.7} />
+              <Mail className="h-3.5 w-3.5 text-[#075B43]" strokeWidth={1.7} />
               <span>{STUDIO_INFO.email}</span>
             </a>
 
@@ -270,9 +270,9 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               href={`https://wa.me/${STUDIO_INFO.whatsappNumber}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.06em] text-[#111315] underline decoration-[#D7D5CC] underline-offset-4 transition-colors hover:text-[#777872]"
+              className="inline-flex items-center gap-1.5 font-sans text-xs tracking-[0.06em] text-[#18251F] underline decoration-[#D8CEBC] underline-offset-4 transition-colors hover:text-[#075B43]"
             >
-              <MessageCircle className="h-3.5 w-3.5 text-[#858E7C]" strokeWidth={1.7} />
+              <MessageCircle className="h-3.5 w-3.5 text-[#075B43]" strokeWidth={1.7} />
               <span>{STUDIO_INFO.whatsappDisplay}</span>
             </a>
           </div>
@@ -282,7 +282,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mt-9 rounded-2xl border border-[#D7D5CC] bg-[#FFFFFF]/70 p-6 shadow-[0_18px_48px_-24px_rgba(17,19,21,0.12)] sm:rounded-3xl sm:p-9"
+          className="mt-9 rounded-2xl border border-[#D8CEBC] bg-[#FFFFFF]/80 p-6 shadow-[0_18px_48px_-24px_rgba(18,56,46,0.14)] sm:p-9"
         >
           {/* Honeypot */}
           <div className="hidden" aria-hidden="true">
@@ -302,7 +302,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
             <div>
               <label
                 htmlFor="enquiry-name"
-                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
+                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#18251F] uppercase"
               >
                 Full Name *
               </label>
@@ -315,7 +315,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 value={form.name}
                 onChange={(e) => updateField('name', e.target.value)}
                 className={`${FIELD_CLASSES} ${
-                  errors.name ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                  errors.name ? 'border-[#9B2C2C]' : 'border-[#D8CEBC]'
                 }`}
               />
               {errors.name && (
@@ -327,14 +327,14 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
             <div>
               <label
                 htmlFor="enquiry-phone"
-                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
+                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#18251F] uppercase"
               >
                 Mobile Number (+91) *
               </label>
               <div className="flex gap-2">
                 <div
                   aria-label="Country code +91 India"
-                  className="flex shrink-0 items-center rounded-xl border border-[#D7D5CC] bg-[#E8E6DF] px-3.5 py-3 font-sans text-sm font-medium text-[#111315]"
+                  className="flex shrink-0 items-center rounded-xl border border-[#D8CEBC] bg-[#EDE5D6] px-3.5 py-3 font-sans text-sm font-medium text-[#18251F]"
                 >
                   +91 (IN)
                 </div>
@@ -350,7 +350,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                   value={form.phone}
                   onChange={(e) => updateField('phone', sanitizePhoneDigits(e.target.value))}
                   className={`${FIELD_CLASSES} ${
-                    errors.phone || errors.countryCode ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                    errors.phone || errors.countryCode ? 'border-[#9B2C2C]' : 'border-[#D8CEBC]'
                   }`}
                 />
               </div>
@@ -365,7 +365,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
             <div>
               <label
                 htmlFor="enquiry-email"
-                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
+                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#18251F] uppercase"
               >
                 Email Address *
               </label>
@@ -378,7 +378,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 value={form.email}
                 onChange={(e) => updateField('email', e.target.value)}
                 className={`${FIELD_CLASSES} ${
-                  errors.email ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                  errors.email ? 'border-[#9B2C2C]' : 'border-[#D8CEBC]'
                 }`}
               />
               {errors.email && (
@@ -390,7 +390,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
             <div>
               <label
                 htmlFor="enquiry-event-type"
-                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
+                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#18251F] uppercase"
               >
                 Event Type *
               </label>
@@ -400,7 +400,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 value={form.eventType}
                 onChange={(e) => updateField('eventType', e.target.value)}
                 className={`${FIELD_CLASSES} ${
-                  errors.eventType ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                  errors.eventType ? 'border-[#9B2C2C]' : 'border-[#D8CEBC]'
                 }`}
               >
                 {EVENT_TYPES.map((type) => (
@@ -418,7 +418,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
             <div className="sm:col-span-2">
               <label
                 htmlFor="enquiry-location"
-                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#111315] uppercase"
+                className="mb-1.5 block font-sans text-[11px] font-medium tracking-[0.16em] text-[#18251F] uppercase"
               >
                 Event Location *
               </label>
@@ -430,7 +430,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 value={form.location}
                 onChange={(e) => updateField('location', e.target.value)}
                 className={`${FIELD_CLASSES} ${
-                  errors.location ? 'border-[#9B2C2C]' : 'border-[#D7D5CC]'
+                  errors.location ? 'border-[#9B2C2C]' : 'border-[#D8CEBC]'
                 }`}
               />
               {errors.location && (
@@ -444,20 +444,20 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               role="status"
               className={`mt-6 flex items-start gap-3 rounded-xl border p-4 font-sans text-sm ${
                 submitStatus.type === 'success'
-                  ? 'border-[#858E7C] bg-[#F1F0EA] text-[#111315]'
+                  ? 'border-[#075B43]/35 bg-[#F3EBDD] text-[#18251F]'
                   : submitStatus.type === 'partial'
-                    ? 'border-[#858E7C] bg-[#F1F0EA] text-[#111315]'
+                    ? 'border-[#C6A66B]/60 bg-[#F3EBDD] text-[#18251F]'
                     : 'border-[#9B2C2C]/40 bg-[#9B2C2C]/6 text-[#9B2C2C]'
               }`}
             >
               {submitStatus.type === 'error' ? (
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#858E7C]" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#075B43]" />
               )}
               <div className="space-y-1">
                 {submitStatus.reference && (
-                  <p className="font-sans text-[11px] font-medium tracking-[0.14em] text-[#858E7C] uppercase tabular-nums">
+                  <p className="font-sans text-[11px] font-medium tracking-[0.14em] text-[#075B43] uppercase tabular-nums">
                     Reference: {submitStatus.reference}
                   </p>
                 )}
@@ -467,28 +467,28 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
           )}
 
           {whatsappFallback && (
-            <div className="mt-6 rounded-xl border border-[#D7D5CC] bg-[#F1F0EA] p-4 sm:p-5">
+            <div className="mt-6 rounded-xl border border-[#D8CEBC] bg-[#F3EBDD] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-sans text-xs font-medium tracking-[0.14em] text-[#111315] uppercase">
+                <p className="font-sans text-xs font-medium tracking-[0.14em] text-[#18251F] uppercase">
                   Formatted WhatsApp Message Ready
                 </p>
                 <button
                   type="button"
                   onClick={copyWhatsAppText}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#111315]/25 px-3.5 py-1.5 font-sans text-[11px] tracking-[0.14em] text-[#111315] uppercase transition-colors hover:bg-[#111315] hover:text-[#F1F0EA]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#075B43]/30 px-3.5 py-1.5 font-sans text-[11px] tracking-[0.14em] text-[#075B43] uppercase transition-colors hover:bg-[#075B43] hover:text-[#F3EBDD]"
                 >
                   <Copy className="h-3 w-3" />
                   <span>{copiedWa ? 'Copied' : 'Copy Message'}</span>
                 </button>
               </div>
-              <pre className="mt-3 overflow-x-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#111315]/80">
+              <pre className="mt-3 overflow-x-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#18251F]/80">
                 {whatsappFallback}
               </pre>
             </div>
           )}
 
-          <div className="mt-7 flex flex-col items-stretch justify-between gap-4 border-t border-[#D7D5CC] pt-6 sm:flex-row sm:items-center">
-            <p className="font-sans text-xs font-light leading-relaxed text-[#777872]">
+          <div className="mt-7 flex flex-col items-stretch justify-between gap-4 border-t border-[#D8CEBC] pt-6 sm:flex-row sm:items-center">
+            <p className="font-sans text-xs font-light leading-relaxed text-[#435A50]">
               Currently accepting event enquiries across India (+91). Submitting sends an email
               receipt; dates are confirmed only after Nithesh reviews your celebration schedule.
             </p>
@@ -497,16 +497,16 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
               <button
                 type="button"
                 onClick={handleWhatsApp}
-                className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#111315]/25 bg-transparent px-6 py-3 font-sans text-xs font-medium tracking-[0.14em] text-[#111315] uppercase transition-colors hover:border-[#111315]"
+                className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#12382E]/30 bg-transparent px-6 py-3 font-sans text-xs font-medium tracking-[0.14em] text-[#18251F] uppercase transition-colors hover:border-[#075B43] hover:text-[#075B43]"
               >
-                <MessageCircle className="h-4 w-4 text-[#858E7C]" strokeWidth={1.7} />
+                <MessageCircle className="h-4 w-4 text-[#075B43]" strokeWidth={1.7} />
                 <span>Enquire via WhatsApp</span>
               </button>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#111315] px-7 py-3 font-sans text-xs font-medium tracking-[0.16em] text-[#F1F0EA] uppercase transition-colors hover:bg-[#858E7C] disabled:cursor-not-allowed disabled:opacity-60"
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#075B43] px-7 py-3 font-sans text-xs font-medium tracking-[0.16em] text-[#F3EBDD] uppercase transition-colors hover:bg-[#12382E] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -516,7 +516,7 @@ export const EnquirySection: React.FC<EnquirySectionProps> = ({
                 ) : (
                   <>
                     <span>Send Enquiry</span>
-                    <Send className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <Send className="h-3.5 w-3.5 text-[#C6A66B] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </>
                 )}
               </button>

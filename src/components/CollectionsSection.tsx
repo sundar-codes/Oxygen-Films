@@ -34,7 +34,7 @@ export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
   return (
     <section
       id="collections"
-      className="min-h-screen bg-[#F1F0EA] pt-24 pb-20 text-[#111315] sm:pt-28 sm:pb-24"
+      className="min-h-screen bg-[#F3EBDD] pt-24 pb-20 text-[#18251F] sm:pt-28 sm:pb-24"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-8 lg:px-10">
         {onNavigate && (
@@ -44,33 +44,33 @@ export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="group mb-5 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-[#777872] uppercase transition-colors hover:text-[#111315]"
+            className="group mb-5 inline-flex items-center gap-2 font-sans text-[11px] tracking-[0.2em] text-[#435A50] uppercase transition-colors hover:text-[#075B43]"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
             <span>Home</span>
           </a>
         )}
 
-        <div className="flex flex-col justify-between gap-4 border-b border-[#D7D5CC] pb-7 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#D8CEBC] pb-7 lg:flex-row lg:items-end">
           <div>
-            <p className="font-sans text-[11px] tracking-[0.24em] text-[#777872] uppercase">
+            <p className="font-sans text-[11px] font-medium tracking-[0.24em] text-[#075B43] uppercase">
               Curated Albums · {DRIVE_STATS.totalPhotoFolders} Collections ·{' '}
               {DRIVE_STATS.totalPhotos} Photographs
             </p>
-            <h1 className="mt-2 font-serif text-4xl leading-[1.08] font-normal text-[#111315] sm:text-5xl">
+            <h1 className="mt-2 font-serif text-4xl leading-[1.08] font-normal text-[#18251F] sm:text-5xl">
               Wedding Photography Collections
             </h1>
           </div>
 
-          <p className="max-w-md font-sans text-sm leading-relaxed font-light text-[#777872]">
-            Every celebration photographed by Oxygen Films in Coimbatore is preserved in its own
-            dedicated exhibition collection. Select any collection to browse all photographs.
+          <p className="max-w-md font-sans text-sm leading-relaxed font-light text-[#435A50]">
+            Every celebration photographed by Oxygen Films in Coimbatore, Tamil Nadu is preserved in
+            its own dedicated exhibition folio. Select any story to view every frame.
           </p>
         </div>
 
         {/* Clean Minimal Editorial Category Index */}
         <div
-          className="no-scrollbar mt-6 flex items-center gap-6 overflow-x-auto border-b border-[#D7D5CC]/70 pb-0.5 whitespace-nowrap sm:gap-8"
+          className="no-scrollbar mt-6 flex items-center gap-6 overflow-x-auto border-b border-[#D8CEBC] pb-0.5 whitespace-nowrap sm:gap-8"
           role="tablist"
           aria-label="Filter wedding photography collections by category"
         >
@@ -85,14 +85,14 @@ export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
                 onClick={() => setSelectedCategory(cat.label)}
                 className={`relative shrink-0 pb-3 font-sans text-xs tracking-[0.14em] uppercase transition-colors ${
                   active
-                    ? 'font-medium text-[#111315]'
-                    : 'font-normal text-[#777872] hover:text-[#111315]'
+                    ? 'font-medium text-[#18251F]'
+                    : 'font-normal text-[#435A50] hover:text-[#075B43]'
                 }`}
               >
                 <span>{cat.label}</span>
                 <sup
                   className={`ml-1 font-sans text-[9px] tabular-nums ${
-                    active ? 'text-[#858E7C]' : 'text-[#777872]/80'
+                    active ? 'text-[#075B43]' : 'text-[#789487]'
                   }`}
                 >
                   {String(cat.count).padStart(2, '0')}
@@ -100,7 +100,7 @@ export const CollectionsSection: React.FC<CollectionsSectionProps> = ({
                 {active && (
                   <motion.span
                     layoutId="collections-editorial-underline"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#858E7C]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#075B43]"
                   />
                 )}
               </button>

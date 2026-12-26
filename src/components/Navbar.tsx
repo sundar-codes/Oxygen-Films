@@ -67,19 +67,19 @@ export const Navbar: React.FC<NavbarProps> = ({
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
           isStickyDark
-            ? 'border-b border-[#D7D5CC]/12 bg-[#111315]/96 py-3 shadow-[0_6px_24px_rgba(0,0,0,0.22)] backdrop-blur-md'
-            : 'bg-gradient-to-b from-[#111315]/80 via-[#111315]/30 to-transparent py-4'
+            ? 'border-b border-[#C6A66B]/18 bg-[#12382E]/96 py-2.5 shadow-[0_8px_28px_rgba(8,26,20,0.28)] backdrop-blur-md sm:py-3'
+            : 'bg-gradient-to-b from-[#12382E]/88 via-[#12382E]/38 to-transparent py-3.5 sm:py-4'
         }`}
       >
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between px-4 sm:px-8 lg:px-10">
           <a
             href="/"
             onClick={(e) => handleLinkClick(e, '/')}
             aria-label="Oxygen Films Home"
-            className="text-left focus-visible:outline-none"
+            className="shrink-0 text-left focus-visible:outline-none"
           >
-            {/* Official white logo locked identically across all scroll & page states */}
-            <OxygenLogo showTagline className="h-9 w-auto sm:h-10" />
+            {/* Original transparent white Oxygen lockup over Deep Evergreen surface */}
+            <OxygenLogo showTagline className="h-9 w-auto sm:h-11" />
           </a>
 
           <nav className="hidden items-center gap-6 md:flex lg:gap-7" aria-label="Primary Navigation">
@@ -95,15 +95,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className={`group relative px-1.5 py-1 font-sans text-xs tracking-[0.18em] uppercase transition-colors ${
                     active
                       ? 'font-medium text-[#FFFFFF]'
-                      : 'text-[#D7D5CC] hover:text-[#FFFFFF]'
+                      : 'text-[#F3EBDD]/80 hover:text-[#FFFFFF]'
                   }`}
                 >
                   {item.label}
                   <span
                     className={`absolute -bottom-0.5 left-1.5 right-1.5 h-[1.5px] transition-transform duration-300 ${
                       active
-                        ? 'scale-x-100 bg-[#858E7C]'
-                        : 'origin-left scale-x-0 bg-[#858E7C] group-hover:scale-x-100'
+                        ? 'scale-x-100 bg-[#C6A66B]'
+                        : 'origin-left scale-x-0 bg-[#C6A66B] group-hover:scale-x-100'
                     }`}
                   />
                 </a>
@@ -113,12 +113,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a
               href="/enquiry"
               onClick={(e) => handleLinkClick(e, '/enquiry')}
-              className="group inline-flex items-center gap-2 rounded-full border border-[#D7D5CC]/40 bg-[#F1F0EA] px-5 py-2 font-sans text-[11px] font-medium tracking-[0.18em] text-[#111315] uppercase transition-colors hover:bg-[#D7D5CC]"
+              className="group inline-flex items-center gap-2 rounded-full border border-[#C6A66B]/35 bg-[#F3EBDD] px-5 py-2 font-sans text-[11px] font-medium tracking-[0.18em] text-[#18251F] uppercase transition-colors hover:bg-[#FFFFFF]"
             >
               <span>Enquire</span>
               <ArrowUpRight
-                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                strokeWidth={1.7}
+                className="h-3.5 w-3.5 text-[#075B43] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                strokeWidth={1.8}
               />
             </a>
           </nav>
@@ -127,7 +127,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D7D5CC]/35 bg-[#111315]/55 text-[#FFFFFF] backdrop-blur-sm transition-colors hover:border-[#FFFFFF] md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F3EBDD]/35 bg-[#075B43]/75 text-[#FFFFFF] backdrop-blur-sm transition-colors hover:border-[#C6A66B] md:hidden"
           >
             <Menu className="h-4.5 w-4.5" strokeWidth={1.6} />
           </button>
@@ -145,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-50 flex flex-col justify-between bg-[#111315] p-6 text-[#F1F0EA] md:hidden"
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-[#12382E] p-6 text-[#F3EBDD] md:hidden"
           >
             <div className="flex items-center justify-between">
               <OxygenLogo showTagline className="h-9 w-auto" />
@@ -153,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D7D5CC]/25 text-[#FFFFFF]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F3EBDD]/30 bg-[#075B43]/60 text-[#FFFFFF]"
               >
                 <X className="h-5 w-5" strokeWidth={1.5} />
               </button>
@@ -169,19 +169,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.path}
                   href={item.path}
                   onClick={(e) => handleLinkClick(e, item.path)}
-                  className="flex items-baseline justify-between border-b border-[#D7D5CC]/15 pb-3.5 text-left font-serif text-3xl font-normal tracking-wide text-[#F1F0EA] transition-colors hover:text-[#858E7C]"
+                  className="flex items-baseline justify-between border-b border-[#C6A66B]/20 pb-3.5 text-left font-serif text-3xl font-normal tracking-wide text-[#F3EBDD] transition-colors hover:text-[#C6A66B]"
                 >
                   <span>{item.label}</span>
-                  <span className="font-sans text-[11px] tracking-[0.2em] text-[#777872]">
+                  <span className="font-sans text-[11px] tracking-[0.2em] text-[#789487]">
                     0{idx + 1}
                   </span>
                 </a>
               ))}
             </nav>
 
-            <div className="flex items-center justify-between border-t border-[#D7D5CC]/15 pt-4 text-xs text-[#777872]">
+            <div className="flex items-center justify-between border-t border-[#C6A66B]/20 pt-4 text-xs text-[#C6D4CC]">
               <span>Directed by {STUDIO_INFO.owner}</span>
-              <span className="tracking-[0.16em] text-[#D7D5CC] uppercase">
+              <span className="tracking-[0.16em] text-[#F3EBDD] uppercase">
                 R.S. Puram · Coimbatore
               </span>
             </div>
