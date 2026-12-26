@@ -149,7 +149,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
           transition={{ duration: 0.25 }}
           onClick={onClose}
           onContextMenu={(e) => e.preventDefault()}
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#0B221C]/97 p-4 text-[#F3EBDD] backdrop-blur-md select-none sm:p-7"
+          className="fixed inset-0 z-50 flex flex-col justify-between bg-[#12382E]/97 p-4 text-[#F3EBDD] backdrop-blur-md select-none sm:p-7"
         >
           {/* Header Bar */}
           <div
@@ -370,7 +370,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                           highResLoaded
                             ? 'relative opacity-100'
                             : 'pointer-events-none absolute inset-0 m-auto opacity-0'
-                        } protected-media max-h-[68vh] w-auto max-w-full rounded-xl object-contain shadow-[0_30px_80px_rgba(0,0,0,0.65)]`}
+                        } protected-media max-h-[68vh] w-auto max-w-full rounded-xl object-contain shadow-[0_24px_60px_rgba(8,26,20,0.38)]`}
                       />
                     </div>
                   </div>

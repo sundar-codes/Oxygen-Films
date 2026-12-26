@@ -149,12 +149,12 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onNavigate }) => {
                     aria-label={`Watch ${film.title}`}
                     className="block w-full overflow-hidden rounded-xl border border-[#C6A66B]/18 bg-[#0D2B23] text-left shadow-[0_18px_36px_-16px_rgba(6,20,16,0.6)] transition-all duration-300 hover:border-[#C6A66B]/45 hover:bg-[#0B261E] sm:rounded-2xl"
                   >
-                    <div className="relative aspect-video w-full overflow-hidden bg-[#081F19]">
+                    <div className="relative aspect-video w-full overflow-hidden bg-[#184639]">
                       {!posterLoaded && !posterFailed && (
                         <div className="absolute inset-0 animate-pulse bg-[#184639]" />
                       )}
                       {posterFailed ? (
-                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#0B261E] text-[#C6D4CC]">
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#12382E] text-[#C6D4CC]">
                           <Film className="h-5 w-5 text-[#C6A66B]" strokeWidth={1.4} />
                         </div>
                       ) : (
@@ -174,13 +174,13 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onNavigate }) => {
                           onError={() =>
                             setFailedPosters((prev) => ({ ...prev, [film.id]: true }))
                           }
-                          className={`protected-media h-full w-full object-contain transition-all duration-600 group-hover:scale-[1.03] ${
+                          className={`protected-media h-full w-full object-cover transition-all duration-600 group-hover:scale-[1.03] ${
                             posterLoaded ? 'opacity-100' : 'opacity-0'
                           }`}
                         />
                       )}
 
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12382E]/82 via-[#12382E]/16 to-transparent" />
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/42 to-transparent" />
 
                       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                         <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F3EBDD]/70 bg-[#075B43]/75 text-[#F3EBDD] backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:border-[#C6A66B] group-hover:bg-[#F3EBDD] group-hover:text-[#18251F] sm:h-13 sm:w-13">

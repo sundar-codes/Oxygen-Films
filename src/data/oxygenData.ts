@@ -28,8 +28,8 @@ export const STUDIO_INFO = {
 const homePagePhotos =
   WEDDING_COLLECTIONS.find((c) => c.folderName === 'HOME PAGE')?.photos ?? [];
 
-// Curate landscape HOME PAGE selects for full-bleed desktop hero
-const heroIndices = [2, 5, 1, 10, 6]; // 03.jpg, 05(2).jpg B&W, 02.jpg, 10.jpg, 06.jpg
+// Curate natural-light landscape HOME PAGE selects for full-bleed desktop hero (zero black backgrounds)
+const heroIndices = [2, 7, 1, 10, 6]; // 03.jpg, 08.jpg gallery wall, 02.jpg, 10.jpg, 06.jpg veranda
 export const HERO_FRAMES = heroIndices
   .map((i) => homePagePhotos[i])
   .filter(Boolean)
@@ -39,7 +39,7 @@ export const HERO_FRAMES = heroIndices
     alt:
       [
         'Couple seated together on red brick steps in warm natural light — Oxygen Films Coimbatore',
-        'Monochrome bridal portrait in quiet studio stillness — Oxygen Films',
+        'Couple leaning by framed heirloom family photographs in soft natural light — Oxygen Films',
         'South Indian wedding couple beside carved stone temple architecture — Oxygen Films',
         'Couple on coastal shore at dusk — Oxygen Films wedding photography',
         'Bride and groom in heritage Chettinad veranda light — Oxygen Films Coimbatore',
@@ -47,12 +47,12 @@ export const HERO_FRAMES = heroIndices
     caption:
       [
         'Natural Light · Quiet Presence',
-        'Monochrome Poise · Studio Stillness',
+        'Heirloom Portrait · Quiet Stillness',
         'Heritage Stone · Sacred Vows',
         'Coastal Horizon · Unhurried Grace',
         'Veranda Morning · Timeless Warmth',
       ][idx] ?? photo.alt,
-    objectPosition: idx === 1 ? '50% 24%' : idx === 0 ? '68% 45%' : '50% 45%',
+    objectPosition: idx === 1 ? '58% 28%' : idx === 0 ? '68% 45%' : '50% 45%',
   }));
 
 const findByPath = (suffix: string): DrivePhoto | undefined =>

@@ -7,52 +7,38 @@ interface IntroCurtainProps {
   onComplete?: () => void;
 }
 
-const SESSION_KEY = 'oxygen_shutter_seen';
-
 /**
  * Signature Camera Aperture Reveal:
- * - Plays once per browser session (respects prefers-reduced-motion)
- * - Displays original white OXYGEN aperture logo & swirling film-strip on Forest Green (#075B43 / #12382E)
- * - Expands outward smoothly to reveal the Hero photograph underneath
+ * - Plays cleanly on homepage load & page reload (respects prefers-reduced-motion)
+ * - Displays original white OXYGEN logo & swirling film-strip on Forest Green (#075B43 / #12382E)
+ * - Rotates & dilates the iris ring while smoothly unveiling the Hero photograph behind it
  */
 export const IntroCurtain: React.FC<IntroCurtainProps> = ({
   onRevealStart,
   onComplete,
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>(() => {
-    if (typeof window === 'undefined') return 'done';
-    try {
-      if (window.sessionStorage.getItem(SESSION_KEY) === '1') return 'done';
-    } catch {
-      // Ignore storage access restriction
-    }
-    return 'closed';
-  });
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>(() =>
+    prefersReducedMotion ? 'done' : 'closed'
+  );
 
   useEffect(() => {
-    if (prefersReducedMotion || phase === 'done') {
+    if (prefersReducedMotion) {
       setPhase('done');
       onRevealStart?.();
       onComplete?.();
       return;
     }
 
-    try {
-      window.sessionStorage.setItem(SESSION_KEY, '1');
-    } catch {
-      // Ignore storage restrictions
-    }
-
     const openTimer = window.setTimeout(() => {
       setPhase('opening');
       onRevealStart?.();
-    }, 320);
+    }, 420);
 
     const doneTimer = window.setTimeout(() => {
       setPhase('done');
       onComplete?.();
-    }, 1050);
+    }, 1180);
 
     return () => {
       window.clearTimeout(openTimer);
@@ -66,19 +52,19 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
         <motion.div
           key="shutter-intro"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.35, ease: 'easeOut' } }}
+          exit={{ opacity: 0, transition: { duration: 0.38, ease: 'easeOut' } }}
           className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
           aria-hidden="true"
         >
-          {/* Forest Green studio surround echoing the official Oxygen brand identity */}
+          {/* Forest Green iris surround opening smoothly from center */}
           <motion.div
-            initial={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 1, scale: 1, clipPath: 'circle(100% at 50% 50%)' }}
             animate={
               phase === 'opening'
-                ? { opacity: 0, scale: 1.08 }
+                ? { opacity: 0, scale: 1.06 }
                 : { opacity: 1, scale: 1 }
             }
-            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.76, ease: [0.22, 1, 0.36, 1] }}
             style={{
               background: 'radial-gradient(circle at 50% 42%, #075B43 0%, #12382E 78%)',
             }}
@@ -86,23 +72,31 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
           >
             <div className="film-grain pointer-events-none absolute inset-0 opacity-35" />
 
-            {/* Subtle warm champagne-ivory iris ring */}
-            <svg
+            {/* Rotating champagne-gold aperture shutter ring */}
+            <motion.svg
               viewBox="0 0 240 240"
-              className="h-64 w-64 text-[#C6A66B]/22 sm:h-88 sm:w-88"
+              initial={{ scale: 0.92, rotate: 0, opacity: 0.55 }}
+              animate={
+                phase === 'opening'
+                  ? { scale: 1.9, rotate: 34, opacity: 0 }
+                  : { scale: 1, rotate: 8, opacity: 0.85 }
+              }
+              transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+              className="h-64 w-64 text-[#C6A66B]/30 sm:h-88 sm:w-88"
               fill="none"
             >
-              <circle cx="120" cy="120" r="106" stroke="currentColor" strokeWidth="0.7" />
-              <circle cx="120" cy="120" r="80" stroke="currentColor" strokeWidth="0.5" strokeDasharray="3 6" />
-            </svg>
+              <circle cx="120" cy="120" r="108" stroke="currentColor" strokeWidth="0.75" />
+              <circle cx="120" cy="120" r="82" stroke="currentColor" strokeWidth="0.55" strokeDasharray="4 6" />
+              <circle cx="120" cy="120" r="56" stroke="#F3EBDD" strokeOpacity="0.16" strokeWidth="0.5" />
+            </motion.svg>
 
             {/* Anchored swirling 35mm film-strip artwork bottom center */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={
-                phase === 'opening' ? { opacity: 0, y: 20 } : { opacity: 0.92, y: 0 }
+                phase === 'opening' ? { opacity: 0, y: 24 } : { opacity: 0.94, y: 0 }
               }
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               className="absolute inset-x-0 bottom-0 flex justify-center"
             >
               <OxygenFilmstrip className="w-44 sm:w-56" />
@@ -111,7 +105,7 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({
 
           {/* Centered transparent white Oxygen Aperture Logo lockup */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={
               phase === 'opening'
                 ? { opacity: 0, scale: 1.04 }

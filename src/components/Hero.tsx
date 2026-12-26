@@ -57,9 +57,9 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <section
       id="hero"
-      className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#12382E] text-[#F3EBDD]"
+      className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#1D2420] text-[#F3EBDD]"
     >
-      {/* PORTRAIT MOBILE & PORTRAIT TABLET: Immersive vertical portrait photography */}
+      {/* PORTRAIT MOBILE & PORTRAIT TABLET: True natural photographic color, neutral edge shadow only behind text */}
       {!isLandscapeLayout && mobileFrame && (
         <div className="pointer-events-none absolute inset-0">
           {!failedHeroSrcs[mobileFrame.thumbSrc] && (
@@ -88,14 +88,13 @@ export const Hero: React.FC<HeroProps> = ({
             </AnimatePresence>
           )}
 
-          {/* Top Deep Evergreen scrim for crisp navbar readability */}
-          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#12382E]/82 to-transparent" />
-          {/* Bottom Deep Evergreen atmospheric fade below subjects so typography rests cleanly */}
-          <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#12382E] via-[#12382E]/86 to-transparent" />
+          {/* Neutral translucent shadow only at top navbar edge & bottom copy edge — zero color cast over photo */}
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/48 via-black/14 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-[50%] bg-gradient-to-t from-black/74 via-black/28 to-transparent" />
         </div>
       )}
 
-      {/* LANDSCAPE TABLET, LAPTOP & DESKTOP: Widescreen horizontal composition */}
+      {/* LANDSCAPE TABLET, LAPTOP & DESKTOP: Pure natural color grading with localized lower-left text legibility scrim */}
       {isLandscapeLayout && desktopFrame && (
         <motion.div
           style={prefersReducedMotion ? undefined : { y: parallaxY }}
@@ -128,15 +127,15 @@ export const Hero: React.FC<HeroProps> = ({
             </AnimatePresence>
           )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#12382E]/90 via-[#12382E]/22 to-[#12382E]/56" />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/44 via-black/12 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-black/70 via-black/22 to-transparent" />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at 18% 82%, rgba(18, 56, 46, 0.78) 0%, rgba(18, 56, 46, 0) 58%)',
+                'radial-gradient(ellipse at 16% 86%, rgba(16, 16, 16, 0.45) 0%, rgba(16, 16, 16, 0) 52%)',
             }}
           />
-          <div className="film-grain pointer-events-none absolute inset-0 opacity-20" />
         </motion.div>
       )}
 

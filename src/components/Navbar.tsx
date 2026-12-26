@@ -68,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
           isStickyDark
             ? 'border-b border-[#C6A66B]/18 bg-[#12382E]/96 py-2.5 shadow-[0_8px_28px_rgba(8,26,20,0.28)] backdrop-blur-md sm:py-3'
-            : 'bg-gradient-to-b from-[#12382E]/88 via-[#12382E]/38 to-transparent py-3.5 sm:py-4'
+            : 'bg-gradient-to-b from-black/42 via-black/14 to-transparent py-3.5 sm:py-4'
         }`}
       >
         <div className="mx-auto flex max-w-[1380px] items-center justify-between px-4 sm:px-8 lg:px-10">

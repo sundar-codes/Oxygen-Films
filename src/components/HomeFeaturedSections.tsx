@@ -132,14 +132,14 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
                   onFocus={() => warmFilmStream(featuredFilm.id)}
                   onClick={() => setActiveFilm(featuredFilm)}
                   aria-label={`Watch featured film: ${featuredFilm.title}`}
-                  className="group block w-full overflow-hidden rounded-xl border border-[#C6A66B]/22 bg-[#0D2B23] p-3 text-left shadow-[0_26px_64px_-24px_rgba(6,20,16,0.75)] transition-all duration-300 hover:border-[#C6A66B]/45 hover:bg-[#0B261E] sm:rounded-2xl sm:p-4"
+                  className="group block w-full overflow-hidden rounded-xl border border-[#C6A66B]/24 bg-[#0E2D25] text-left shadow-[0_26px_64px_-24px_rgba(6,20,16,0.5)] transition-all duration-300 hover:border-[#C6A66B]/55 sm:rounded-2xl"
                 >
-                  <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-[#081F19] sm:rounded-xl">
+                  <div className="relative aspect-video w-full overflow-hidden bg-[#184639]">
                     {!featuredPosterLoaded && !featuredPosterFailed && (
                       <div className="absolute inset-0 animate-pulse bg-[#184639]" />
                     )}
                     {featuredPosterFailed ? (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#0B261E] text-[#C6D4CC]">
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#12382E] text-[#C6D4CC]">
                         <Film className="h-6 w-6 text-[#C6A66B]" strokeWidth={1.4} />
                       </div>
                     ) : (
@@ -155,13 +155,13 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
                         onContextMenu={(e) => e.preventDefault()}
                         onLoad={() => setFeaturedPosterLoaded(true)}
                         onError={() => setFeaturedPosterFailed(true)}
-                        className={`protected-media h-full w-full object-contain transition-all duration-700 group-hover:scale-[1.03] ${
+                        className={`protected-media h-full w-full object-cover transition-all duration-700 group-hover:scale-[1.03] ${
                           featuredPosterLoaded ? 'opacity-100' : 'opacity-0'
                         }`}
                       />
                     )}
 
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12382E]/82 via-[#12382E]/16 to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/45 to-transparent" />
 
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#F3EBDD]/75 bg-[#075B43]/80 text-[#F3EBDD] backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:border-[#C6A66B] group-hover:bg-[#F3EBDD] group-hover:text-[#18251F] sm:h-16 sm:w-16">
@@ -170,7 +170,7 @@ export const HomeFeaturedSections: React.FC<HomeFeaturedSectionsProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-end justify-between gap-4 px-2 pt-4 pb-1 sm:px-3">
+                  <div className="flex items-end justify-between gap-4 px-4 pt-4 pb-4 sm:px-5 sm:pb-5">
                     <div className="min-w-0">
                       <p className="font-sans text-[10px] tracking-[0.2em] text-[#C6A66B] uppercase tabular-nums">
                         Featured Screening · {featuredFilm.category}

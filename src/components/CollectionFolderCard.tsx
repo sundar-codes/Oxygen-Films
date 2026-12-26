@@ -26,6 +26,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
       : 0;
   const coverPhoto = collection.photos[coverIndex] ?? collection.photos[0];
   const isFeatured = variant === 'featured';
+  const ratio = coverPhoto && coverPhoto.height > 0 ? `${coverPhoto.width} / ${coverPhoto.height}` : '4 / 5';
 
   return (
     <article className="group">
@@ -36,20 +37,23 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
           onOpen(collection.id);
         }}
         aria-label={`Open ${collection.displayTitle} story (${collection.count} photographs)`}
-        className="block w-full overflow-hidden rounded-xl border border-[#C6A66B]/18 bg-[#12382E] p-2.5 text-left shadow-[0_18px_38px_-18px_rgba(18,56,46,0.34)] transition-all duration-300 hover:-translate-y-1 hover:border-[#C6A66B]/45 hover:bg-[#0D2E25] hover:shadow-[0_26px_48px_-16px_rgba(18,56,46,0.44)] sm:rounded-2xl sm:p-4"
+        className="block w-full overflow-hidden rounded-xl border border-[#D8CEBC] bg-[#F9F5EC] text-left shadow-[0_14px_32px_-18px_rgba(18,56,46,0.16)] transition-all duration-300 hover:-translate-y-1 hover:border-[#075B43]/45 hover:bg-[#FFFFFF] hover:shadow-[0_22px_42px_-16px_rgba(18,56,46,0.22)] sm:rounded-2xl"
       >
-        {/* Curated Uncropped Photograph Preview */}
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#0D2B23] sm:rounded-xl">
+        {/* Edge-to-Edge Natural-Aspect Photograph — Zero black or dark letterbox borders */}
+        <div
+          style={{ aspectRatio: ratio }}
+          className="relative w-full overflow-hidden bg-[#EAE1D1]"
+        >
           {!loaded && !failed && (
             <div
               aria-hidden="true"
-              className="absolute inset-0 animate-pulse bg-[#184639]"
+              className="absolute inset-0 animate-pulse bg-[#E5DBC8]"
             />
           )}
 
           {failed || !coverPhoto ? (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#0D2B23] px-4 text-center text-[#C6D4CC]">
-              <ImageOff className="h-5 w-5 text-[#C6A66B]" strokeWidth={1.4} />
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#E8DFCE] px-4 text-center text-[#435A50]">
+              <ImageOff className="h-5 w-5 text-[#075B43]" strokeWidth={1.4} />
               <span className="font-sans text-[10px] tracking-[0.16em] uppercase">
                 {collection.displayTitle}
               </span>
@@ -71,32 +75,32 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
               onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}
               onContextMenu={(e) => e.preventDefault()}
-              className={`protected-media h-full w-full object-contain p-1 transition-all duration-500 group-hover:scale-[1.02] sm:p-1.5 ${
+              className={`protected-media block h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.03] ${
                 loaded ? 'opacity-100' : 'opacity-0'
               }`}
             />
           )}
         </div>
 
-        {/* Editorial Folio Metadata Footer */}
+        {/* Clean Warm Cream & Forest Green Metadata Footer */}
         <div
-          className={`mt-2.5 flex items-end justify-between gap-2 px-1 sm:mt-3.5 sm:px-1.5 ${
-            isFeatured ? 'py-1' : 'min-h-[3.3rem] sm:min-h-[4rem]'
+          className={`flex items-end justify-between gap-2 px-3.5 py-3.5 sm:px-5 sm:py-4.5 ${
+            isFeatured ? 'sm:py-5' : 'min-h-[4.25rem] sm:min-h-[5rem]'
           }`}
         >
           <div className="min-w-0">
-            <p className="font-sans text-[9px] font-medium tracking-[0.16em] text-[#C6A66B] uppercase tabular-nums sm:text-[10px]">
+            <p className="font-sans text-[9px] font-medium tracking-[0.16em] text-[#075B43] uppercase tabular-nums sm:text-[10px]">
               {collection.category} · {collection.count} Photos
             </p>
             <h3
-              className={`mt-1 font-serif font-normal leading-tight text-[#F3EBDD] transition-colors group-hover:text-[#FFFFFF] ${
-                isFeatured ? 'text-2xl sm:text-[1.75rem]' : 'text-[0.95rem] sm:text-xl'
+              className={`mt-1 font-serif font-normal leading-tight text-[#18251F] transition-colors group-hover:text-[#075B43] ${
+                isFeatured ? 'text-2xl sm:text-[1.75rem]' : 'text-[0.98rem] sm:text-xl'
               }`}
             >
               {collection.displayTitle}
             </h3>
             <p
-              className={`mt-1 line-clamp-1 font-sans font-light text-[#C6D4CC] ${
+              className={`mt-1 line-clamp-1 font-sans font-light text-[#435A50] ${
                 isFeatured ? 'text-xs sm:text-sm' : 'hidden sm:block sm:text-xs'
               }`}
             >
@@ -105,7 +109,7 @@ export const CollectionFolderCard: React.FC<CollectionFolderCardProps> = ({
           </div>
 
           <span
-            className={`mb-0.5 flex shrink-0 items-center justify-center rounded-full border border-[#F3EBDD]/28 text-[#F3EBDD] transition-all duration-300 group-hover:border-[#F3EBDD] group-hover:bg-[#F3EBDD] group-hover:text-[#18251F] ${
+            className={`mb-0.5 flex shrink-0 items-center justify-center rounded-full border border-[#075B43]/28 text-[#075B43] transition-all duration-300 group-hover:border-[#075B43] group-hover:bg-[#075B43] group-hover:text-[#F3EBDD] ${
               isFeatured ? 'h-9 w-9' : 'h-7 w-7 sm:h-8 sm:w-8'
             }`}
           >

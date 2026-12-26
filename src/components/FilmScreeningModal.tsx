@@ -150,7 +150,7 @@ export const FilmScreeningModal: React.FC<FilmScreeningModalProps> = ({ film, on
             {/* Responsive Native Video Container */}
             <div
               ref={stageRef}
-              className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#061611]"
+              className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#0E2B23]"
             >
               <video
                 ref={videoRef}

@@ -250,6 +250,7 @@ export function App() {
                 <NotFoundPage
                   onReturnHome={() => navigate('/')}
                   onBrowseCollections={() => navigate('/collections')}
+                  onNavigate={navigate}
                 />
               )}
             </Suspense>
